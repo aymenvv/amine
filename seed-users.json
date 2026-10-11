@@ -1,0 +1,28 @@
+{
+ "users": [
+  {
+   "login": "owner",
+   "name": "Owner",
+   "role": "owner",
+   "hash": "s1$XLoeCTWZ7SK7Sb7pT26OYQ==$ffdZsKOldhiPiwLF/F1ENcwrhAe3mLn5DIQ5MqzRPkhyGgF6LlbjOgVzU++lipwwENk2HEX5SsFQ++53p1FpTQ=="
+  },
+  {
+   "login": "confirmer1",
+   "name": "Confirmer 1",
+   "role": "staff",
+   "hash": "s1$K/KhAuxt8ipr2qlp8V4WgQ==$ruxg4losHXfBAMohi0KX4dCvDRe/kT6HzJnC+l9cDcmTqccmwzvEe2xAhc2xM67Ym5IYiKQVuHcaMlHgfsmCEw=="
+  },
+  {
+   "login": "confirmer2",
+   "name": "Confirmer 2",
+   "role": "staff",
+   "hash": "s1$MywXVb7e683WDdDbBLAfXg==$nZ1eBomdqv+fHO7aNvEpG7U+doLG9Pvb43PhaQnsQMcWapwfPjehUNURHMvsyY0Jv1WZt3wf/g/eT7vXD9Hoog=="
+  },
+  {
+   "login": "confirmer3",
+   "name": "Confirmer 3",
+   "role": "staff",
+   "hash": "s1$qKDm70kb92zY2LvKfiVAhg==$cSc1JLceHnhItYmhc3Vq9zEIcv+8mH19sxIQ5Eq2McnIN/Wpq5khYlZqWPRNuwI8Pc07XRnzHWLmM0wyXFOIuQ=="
+  }
+ ]
+}

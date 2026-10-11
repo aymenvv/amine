@@ -1,0 +1,21 @@
+{
+  "name": "al-amine-confirmation",
+  "version": "2.0.0",
+  "directories": {
+    "test": "test"
+  },
+  "scripts": {
+    "test": "node test/run.cjs && node test/sync.cjs && node test/jobs.cjs && node test/seed.cjs",
+    "scale": "node test/scale.cjs 300 5 30"
+  },
+  "dependencies": {
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.5.8"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  }
+}
