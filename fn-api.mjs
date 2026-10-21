@@ -1,5 +1,4 @@
-import { createRequire } from 'node:module';
-const core = createRequire(import.meta.url)('../../core.cjs');
+import core from './lib/core.mjs';
 
 export default async (req, context) => {
   const url = new URL(req.url);

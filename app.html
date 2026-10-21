@@ -1,4 +1,4 @@
-<title>AL Amine Console</title><meta name="robots" content="noindex,nofollow"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230F7A3D'/%3E%3Cpath d='M17 33l10 10 20-22' fill='none' stroke='white' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>AL Amine Console</title><meta name="robots" content="noindex,nofollow"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230F7A3D'/%3E%3Cpath d='M17 33l10 10 20-22' fill='none' stroke='white' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -911,7 +911,7 @@ ar: {
 };
 
 Object.assign(window.I18N.en, {
-  login_h: 'Sign in', pw_force_h: 'Choose your own password', pw_force_p: 'For security, replace the temporary password you were given before you continue. Use 10 or more characters.', login_email: 'Email or username', login_pw: 'Password', login_btn: 'Sign in', login_err: 'Wrong email or password.', login_many: 'Too many attempts. Try again in 15 minutes.',
+  login_h: 'Sign in', pw_force_h: 'Choose your own password', pw_force_p: 'For security, replace the temporary password you were given before you continue. Use 10 or more characters.', login_email: 'Email or username', srv_down_h: 'The server is not responding.', srv_down_p: 'Sign-in will fail until it is fixed. Check that the database link (DATABASE_URL) is set in Netlify and redeploy. This address should say ok:', login_pw: 'Password', login_btn: 'Sign in', login_err: 'Wrong email or password.', login_many: 'Too many attempts. Try again in 15 minutes.',
   login_sub: 'AL Amine Confirmation', logout: 'Sign out', pw_change: 'Password', pw_h: 'Change password', pw_cur: 'Current password', pw_new: 'New password (10+ characters)', pw_ok: 'Password changed.', pw_bad: 'Check the current password; the new one needs 10+ characters.',
   role_merchant: 'Merchant', tab_mydash: 'My dashboard', m_integr: 'Connections', srv_use_accounts: 'Team members are managed under Settings > Accounts.',
   ig_h: 'Connections for {m}', ig_sheet: 'Google Sheet link', ig_sheet_hint: 'Share the sheet as "Anyone with the link can view". New rows are imported every 10 minutes. The header row should have name, phone, wilaya, product, quantity, total.',
@@ -924,7 +924,7 @@ Object.assign(window.I18N.en, {
   md_h: 'Order details', md_status: 'Status'
 });
 Object.assign(window.I18N.ar, {
-  login_h: 'تسجيل الدخول', pw_force_h: 'اختر كلمة سرك الخاصة', pw_force_p: 'لأمانك، استبدل كلمة السر المؤقتة التي أُعطيت لك قبل المتابعة. استعمل 10 أحرف فأكثر.', login_email: 'البريد الإلكتروني أو اسم المستخدم', login_pw: 'كلمة السر', login_btn: 'دخول', login_err: 'البريد أو كلمة السر غير صحيحة.', login_many: 'محاولات كثيرة. حاول بعد 15 دقيقة.',
+  login_h: 'تسجيل الدخول', pw_force_h: 'اختر كلمة سرك الخاصة', pw_force_p: 'لأمانك، استبدل كلمة السر المؤقتة التي أُعطيت لك قبل المتابعة. استعمل 10 أحرف فأكثر.', login_email: 'البريد الإلكتروني أو اسم المستخدم', srv_down_h: 'الخادم لا يستجيب.', srv_down_p: 'لن ينجح الدخول قبل إصلاحه. تأكد من إضافة رابط قاعدة البيانات (DATABASE_URL) في Netlify ثم أعد النشر. يجب أن يظهر هنا ok:', login_pw: 'كلمة السر', login_btn: 'دخول', login_err: 'البريد أو كلمة السر غير صحيحة.', login_many: 'محاولات كثيرة. حاول بعد 15 دقيقة.',
   login_sub: 'الأمين للتأكيد', logout: 'خروج', pw_change: 'كلمة السر', pw_h: 'تغيير كلمة السر', pw_cur: 'كلمة السر الحالية', pw_new: 'كلمة السر الجديدة (10 أحرف فأكثر)', pw_ok: 'تم تغيير كلمة السر.', pw_bad: 'تحقق من كلمة السر الحالية؛ الجديدة تحتاج 10 أحرف فأكثر.',
   role_merchant: 'تاجر', tab_mydash: 'لوحتي', m_integr: 'الربط', srv_use_accounts: 'يُدار أعضاء الفريق من الإعدادات > الحسابات.',
   ig_h: 'ربط {m}', ig_sheet: 'رابط Google Sheet', ig_sheet_hint: 'شارك الجدول بصيغة «أي شخص لديه الرابط يمكنه العرض». تُستورد الصفوف الجديدة كل 10 دقائق. يجب أن يحتوي الصف الأول على: الاسم، الهاتف، الولاية، المنتج، الكمية، المبلغ.',
@@ -2382,7 +2382,7 @@ function loginHTML() {
   return '<div class="card" style="max-width:420px;margin:40px auto"><h1 style="margin-bottom:4px">' + T('login_h') + '</h1><p class="muted small" style="margin-bottom:14px">' + T('login_sub') + '</p>' +
     '<form id="loginform" autocomplete="on"><div class="field"><label for="lg-email">' + T('login_email') + '</label><input id="lg-email" name="email" type="text" class="ltrin" autocomplete="username" autocapitalize="none" spellcheck="false" required></div>' +
     '<div class="field"><label for="lg-pw">' + T('login_pw') + '</label><input id="lg-pw" name="password" type="password" class="ltrin" autocomplete="current-password" required></div>' +
-    '<p id="lg-err" class="small" style="color:var(--red,#B42318);min-height:1.4em" role="alert"></p><button class="btn" type="submit" style="width:100%">' + T('login_btn') + '</button></form></div>';
+    (S.serverDown ? '<div class="note" style="margin-bottom:10px" role="alert"><b>' + T('srv_down_h') + '</b><br>' + T('srv_down_p') + ' <a href="/api/health" target="_blank" rel="noopener">/api/health</a></div>' : '') + '<p id="lg-err" class="small" style="color:var(--red,#B42318);min-height:1.4em" role="alert"></p><button class="btn" type="submit" style="width:100%">' + T('login_btn') + '</button></form></div>';
 }
 function showLogin() {
   S.loginMode = true; S.server = false; S.role = null; S.isOwner = S.isStaff = false;
@@ -2393,7 +2393,7 @@ document.addEventListener('submit', function (ev) {
   ev.preventDefault();
   var btn = ev.target.querySelector('button'); btn.disabled = true;
   apiCall('POST', '/api/login', { email: v('lg-email'), password: v('lg-pw') }).then(function (me) {
-    S.loginMode = false; enterServer(me);
+    S.loginMode = false; S.serverDown = false; enterServer(me);
   }, function (e) {
     btn.disabled = false; var el = document.getElementById('lg-err'); if (el) el.textContent = t(e.status === 429 ? 'login_many' : 'login_err');
   });
@@ -2431,6 +2431,11 @@ function startData() {
   if (S.isOwner) S.db.collection('secrets').onSnapshot(function (snap) { var m = {}; snap.docs.forEach(function (d) { m[d.id] = d.data(); }); S.secrets = m; }, onDbError);
   renderAll();
 }
+/* The demo console is only for the claude.ai preview (window.claude). On a real website a dead server must never look like a working demo. */
+function unreachable() {
+  if (typeof window.claude !== 'undefined' || /[?&]demo=1/.test(location.search)) return startDemo();
+  S.serverDown = true; showLogin();
+}
 function startServer() {
   if (location.protocol !== 'http:' && location.protocol !== 'https:') return startDemo();
   fetch('/api/me', { credentials: 'same-origin' }).then(function (r) {
@@ -2439,10 +2444,10 @@ function startServer() {
     if (r.status === 401) return 'login';
     return r.ok ? r.json() : null;
   }).then(function (res) {
-    if (res === null) return startDemo();
+    if (res === null) return unreachable();
     if (res === 'login') return showLogin();
     enterServer(res);
-  }, function () { startDemo(); });
+  }, function () { unreachable(); });
 }
 var _onDbError = onDbError;
 onDbError = function (e) { if (S.server && e && e.status === 401) return showLogin(); _onDbError(e); };

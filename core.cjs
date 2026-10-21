@@ -11,7 +11,9 @@ async function getDb() {
   const { Pool } = require('pg');
   const url = process.env.DATABASE_URL || process.env.NETLIFY_DATABASE_URL;
   if (!url) throw new Error('DATABASE_URL is not set');
-  const pool = new Pool({ connectionString: url, max: 1, ssl: /localhost|127\.0\.0\.1/.test(url) ? false : { rejectUnauthorized: false } });
+  // Neon strings carry ?sslmode=require&channel_binding=require; pass SSL explicitly instead so driver versions cannot disagree about them.
+  let cs = url.trim(); try { const u = new URL(cs); ['sslmode', 'channel_binding', 'sslrootcert'].forEach(k => u.searchParams.delete(k)); cs = u.toString(); } catch (e) {}
+  const pool = new Pool({ connectionString: cs, max: 1, connectionTimeoutMillis: 8000, ssl: /localhost|127\.0\.0\.1/.test(url) ? false : { rejectUnauthorized: false } });
   DB = { q: async (sql, p) => (await pool.query(sql, p)).rows };
   return DB;
 }
@@ -41,9 +43,9 @@ function ready() {
     const n = (await db.q('SELECT COUNT(*)::int AS n FROM users'))[0].n;
     if (!n) {
       try { // accounts prepared with tools/make-seed.cjs (password hashes only); everyone must choose a new password at first sign-in
-        const seed = JSON.parse(fs.readFileSync((process.env.SEED_FILE ? path.resolve(process.env.SEED_FILE) : path.join(__dirname, 'seed-users.json')), 'utf8'));
+        const seed = process.env.SEED_FILE ? JSON.parse(fs.readFileSync(path.resolve(process.env.SEED_FILE), 'utf8')) : require('./seed-users.json');
         for (const x of seed.users || []) await db.q('INSERT INTO users(id,email,name,role,mid,hash,disabled,created,must_change) VALUES($1,$2,$3,$4,NULL,$5,FALSE,$6,TRUE) ON CONFLICT DO NOTHING', [uid(), String(x.login).toLowerCase(), x.name || '', x.role === 'owner' ? 'owner' : 'staff', x.hash, Date.now()]);
-      } catch (e) { if (e.code !== 'ENOENT') console.error('seed', e.message); }
+      } catch (e) { if (e.code !== 'ENOENT' && e.code !== 'MODULE_NOT_FOUND') console.error('seed', e.message); }
     }
     if (!(await db.q('SELECT COUNT(*)::int AS n FROM users'))[0].n) {
       const email = (process.env.OWNER_EMAIL || '').trim().toLowerCase(), pw = process.env.OWNER_PASSWORD || '';
@@ -395,6 +397,14 @@ async function handle(req) {
   try { await ready(); return await route(req); }
   catch (e) {
     if (e.status) return J(e.status, { error: e.message });
+    if (req.path === '/api/health') { // readable diagnosis for the owner; never echoes the connection string
+      const msg = String(e && e.message || e).replace(/postgres(ql)?:\/\/\S+/gi, '[hidden]').slice(0, 200);
+      const hint = /DATABASE_URL is not set/.test(msg) ? 'Add DATABASE_URL in Netlify > Site configuration > Environment variables, then redeploy.'
+        : /password authentication|auth/i.test(msg) ? 'The database password in DATABASE_URL is wrong. Copy a fresh connection string from Neon.'
+        : /ENOTFOUND|getaddrinfo|ECONNREFUSED|timeout/i.test(msg) ? 'The database address in DATABASE_URL cannot be reached. Copy the connection string again from Neon.'
+        : /SSL|TLS/i.test(msg) ? 'SSL problem: use the Neon string ending in ?sslmode=require.' : 'Unknown database problem.';
+      return J(500, { ok: false, error: msg, hint });
+    }
     console.error(e); return J(500, { error: 'server' });
   }
 }

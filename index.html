@@ -1,4 +1,4 @@
-<title>AL Amine Confirmation</title>
+<!doctype html><meta charset="utf-8"><title>AL Amine Confirmation</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="الأمين للتأكيد: مركز اتصال لتأكيد طلبات الدفع عند الاستلام في الجزائر. 100 دج فقط عن كل طلب يتم تسليمه، بدون رسوم اشتراك. | Cash-on-delivery order confirmation for Algerian e-commerce, 100 DA per delivered order.">
 <meta name="theme-color" content="#0F7A3D">
@@ -704,8 +704,8 @@ footer p,footer li{color:rgba(255,255,255,.82);font-size:.95rem}
   var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));};
 
   // FAQ markup
-  var fl=$('#faqlist');
-  for(var i=1;i<=10;i++){
+  var fl=$('#faqlist'),pre=fl.children.length;
+  for(var i=1;i<=10&&!pre;i++){
     var d=document.createElement('details');
     d.innerHTML='<summary><span data-i18n="q'+i+'"></span><svg class="ic chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><p data-i18n="a'+i+'"></p>';
     fl.appendChild(d);
