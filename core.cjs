@@ -9,8 +9,12 @@ function setDb(adapter) { DB = adapter; schemaReady = null; }
 async function getDb() {
   if (DB) return DB;
   const { Pool } = require('pg');
-  const url = process.env.DATABASE_URL || process.env.NETLIFY_DATABASE_URL;
-  if (!url) throw new Error('DATABASE_URL is not set');
+  const raw = process.env.DATABASE_URL || process.env.NETLIFY_DATABASE_URL;
+  if (!raw) throw new Error('DATABASE_URL is not set');
+  // tolerate common paste mistakes: quotes, spaces, "DATABASE_URL=" or the whole `psql '...'` command
+  const m = String(raw).match(/postgres(?:ql)?:\/\/[^\s'"]+/i);
+  if (!m) throw new Error('DATABASE_URL does not start with postgresql://');
+  const url = m[0];
   // Neon strings carry ?sslmode=require&channel_binding=require; pass SSL explicitly instead so driver versions cannot disagree about them.
   let cs = url.trim(); try { const u = new URL(cs); ['sslmode', 'channel_binding', 'sslrootcert'].forEach(k => u.searchParams.delete(k)); cs = u.toString(); } catch (e) {}
   const pool = new Pool({ connectionString: cs, max: 1, connectionTimeoutMillis: 8000, ssl: /localhost|127\.0\.0\.1/.test(url) ? false : { rejectUnauthorized: false } });
@@ -38,6 +42,7 @@ function ready() {
       'CREATE INDEX IF NOT EXISTS attempts_ip ON attempts(ip, t)',
       "INSERT INTO meta(k,v) VALUES('rev',1) ON CONFLICT DO NOTHING",
       'ALTER TABLE users ADD COLUMN IF NOT EXISTS must_change BOOLEAN DEFAULT FALSE',
+      'CREATE TABLE IF NOT EXISTS backups(day TEXT PRIMARY KEY, t BIGINT NOT NULL, n INT NOT NULL, data BYTEA NOT NULL)',
     ];
     for (const s of stmts) await db.q(s);
     const n = (await db.q('SELECT COUNT(*)::int AS n FROM users'))[0].n;
@@ -377,7 +382,7 @@ async function publicAct(token, action) {
   return Object.assign({}, view, { state: action === 'confirm' ? 'confirmed' : action === 'cancel' ? 'canceled' : 'open', callback: action === 'call' });
 }
 const CONFIRM_PAGE = `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>تأكيد الطلب · Confirm order</title>
-<style>:root{--g:#0F7A3D;--ink:#10231A;--m:#4B6355}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#F4F7F5;font-family:Cairo,system-ui,sans-serif;color:var(--ink);padding:16px}main{background:#fff;border:1px solid #D5E5DA;border-radius:20px;padding:24px;max-width:420px;width:100%;text-align:center}h1{font-size:1.25rem;margin:0 0 4px}p{color:var(--m);margin:6px 0}.box{background:#EAF5EE;border-radius:14px;padding:12px;margin:14px 0}.box b{display:block;font-size:1.05rem;color:var(--ink)}button{display:block;width:100%;min-height:48px;margin-top:10px;border-radius:999px;border:2px solid var(--g);background:#fff;color:var(--g);font:700 1rem inherit;font-family:inherit;cursor:pointer}button.p{background:var(--g);color:#fff}button:disabled{opacity:.5}.lang{position:fixed;top:12px;inset-inline-end:12px}.lang button{width:auto;min-height:36px;padding:0 14px;margin:0}.ok{color:var(--g);font-weight:700;font-size:1.1rem}</style></head>
+<style>:root{--g:#7C5CC4;--ink:#2A2142;--m:#675E85}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#FAF8FE;font-family:Cairo,system-ui,sans-serif;color:var(--ink);padding:16px}main{background:#fff;border:1px solid #DCCFF3;border-radius:20px;padding:24px;max-width:420px;width:100%;text-align:center}h1{font-size:1.25rem;margin:0 0 4px}p{color:var(--m);margin:6px 0}.box{background:#F3EEFC;border-radius:14px;padding:12px;margin:14px 0}.box b{display:block;font-size:1.05rem;color:var(--ink)}button{display:block;width:100%;min-height:48px;margin-top:10px;border-radius:999px;border:2px solid var(--g);background:#fff;color:var(--g);font:700 1rem inherit;font-family:inherit;cursor:pointer}button.p{background:var(--g);color:#fff}button:disabled{opacity:.5}.lang{position:fixed;top:12px;inset-inline-end:12px}.lang button{width:auto;min-height:36px;padding:0 14px;margin:0}.ok{color:var(--g);font-weight:700;font-size:1.1rem}</style></head>
 <body><div class="lang"><button id="lg" type="button">EN</button></div><main><h1 id="h"></h1><p id="s"></p><div class="box" id="box"></div><div id="act"></div><p id="msg" class="ok"></p></main>
 <script>(function(){var T={ar:{h:'تأكيد طلبك',s:'هل تؤكد هذا الطلب؟',c:'نعم، أؤكد الطلب',x:'إلغاء الطلب',p:'اتصلوا بي',okc:'تم تأكيد طلبك. شكرًا لك!',okx:'تم إلغاء الطلب.',okp:'سنتصل بك قريبًا خلال أوقات العمل.',done:'تمت معالجة هذا الطلب مسبقًا.',nf:'الرابط غير صالح.',tot:'المبلغ عند الاستلام',da:'دج',lg:'EN'},en:{h:'Confirm your order',s:'Do you confirm this order?',c:'Yes, confirm my order',x:'Cancel the order',p:'Call me',okc:'Your order is confirmed. Thank you!',okx:'The order was cancelled.',okp:'We will call you soon during working hours.',done:'This order was already handled.',nf:'This link is not valid.',tot:'Cash to pay on delivery',da:'DA',lg:'AR'}};var L=localStorage.getItem('l')||'ar',tk=location.pathname.split('/').pop(),V=null;function $(i){return document.getElementById(i)}function esc(x){return String(x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function api(m,u,b){return fetch(u,{method:m,headers:{'Content-Type':'application/json','X-Requested-With':'amc'},body:b?JSON.stringify(b):undefined}).then(function(r){return r.json().then(function(j){if(!r.ok)throw j;return j})})}
@@ -389,6 +394,131 @@ document.addEventListener('click',function(e){var a=e.target.getAttribute&&e.tar
 $('lg').onclick=function(){L=L==='ar'?'en':'ar';try{localStorage.setItem('l',L)}catch(e){}draw()};
 api('GET','/api/public/order/'+tk).then(function(v){V=v;draw()},function(){V=null;draw()})})();</script></body></html>`;
 
+
+/* ---------- merchant channels: public order form, generic webhook, signup, stats, backups ---------- */
+async function signFor(kind, mid) { const sig = crypto.createHmac('sha256', await linkSecret()).update(kind + ':' + mid).digest('base64url').slice(0, 22); return Buffer.from(mid).toString('base64url') + '.' + sig; }
+async function verifyFor(kind, token) {
+  const [a, sig] = String(token || '').split('.'); if (!a || !sig) return null;
+  let id; try { id = Buffer.from(a, 'base64url').toString(); } catch (e) { return null; }
+  const want = crypto.createHmac('sha256', await linkSecret()).update(kind + ':' + id).digest('base64url').slice(0, 22), x = Buffer.from(sig), y = Buffer.from(want);
+  return x.length === y.length && crypto.timingSafeEqual(x, y) ? id : null;
+}
+async function throttle(key, max, ms) {
+  const recent = Number((await Q('SELECT COUNT(*)::int AS n FROM attempts WHERE ip=$1 AND t>$2', [key, Date.now() - ms]))[0].n);
+  if (recent >= max) throw httpErr(429, 'too_many');
+  await Q('INSERT INTO attempts(ip,t) VALUES($1,$2)', [key, Date.now()]);
+}
+async function channelsFor(mid) {
+  const m = await getDoc('merchants', mid); if (!m) throw httpErr(404, 'no_merchant');
+  return { form: '/f/' + await signFor('f', mid), webhook: '/webhooks/generic/' + await signFor('w', mid), refCode: m.refCode || '', store: m.store || m.businessName || '' };
+}
+async function createFromForm(token, b) {
+  const mid = await verifyFor('f', token); if (!mid) throw httpErr(404, 'not_found');
+  const m = await getDoc('merchants', mid); if (!m || m.status !== 'active') throw httpErr(404, 'not_found');
+  if (b.website) return { ok: true }; // honeypot
+  const f = {
+    customer: String(b.customer || '').trim().slice(0, 80), phone: L.normPhone(b.phone || ''), wilaya: +b.wilaya, commune: String(b.commune || '').trim().slice(0, 60),
+    address: String(b.address || '').trim().slice(0, 200), product: String(b.product || '').trim().slice(0, 200), qty: Math.max(1, Math.min(99, parseInt(b.qty, 10) || 1)),
+    total: Math.max(0, Math.round(+b.total || 0)), dtype: b.dtype === 'stopdesk' ? 'stopdesk' : 'home', notes: String(b.notes || '').trim().slice(0, 300), ref: ''
+  };
+  if (f.customer.length < 2 || !L.validPhone(f.phone) || !L.WBYCODE[f.wilaya] || !f.product) throw httpErr(400, 'invalid_order');
+  if ((await Q("SELECT 1 FROM docs WHERE col='orders' AND mid=$1 AND data->>'phone'=$2 AND data->>'product'=$3 AND (data->>'createdAt')::bigint>$4 LIMIT 1", [mid, f.phone, f.product, Date.now() - 10 * 60e3])).length) return { ok: true, dup: true };
+  await putDoc('orders', 'o' + crypto.randomBytes(8).toString('hex'), await buildOrder(f, mid, 'form', 'form'));
+  return { ok: true };
+}
+const pick = (o, paths) => { for (const p of paths) { const v = dig(o, p); if (v != null && v !== '' && typeof v !== 'object') return v; } return ''; };
+function genericFields(p) {
+  const bl = p.billing || {}, sh = p.shipping || {}, cu = p.customer || {}, ad = (sh.address && typeof sh.address === 'object' ? sh.address : sh), items = p.line_items || p.items || p.order_items || [];
+  const name = pick(p, ['customer_name', 'customer', 'name', 'full_name', 'customer.full_name', 'customer.name']) || [sh.first_name || bl.first_name || cu.first_name, sh.last_name || bl.last_name || cu.last_name].filter(Boolean).join(' ');
+  const state = pick(p, ['wilaya', 'state', 'province']) || sh.state || bl.state || ad.state || ad.province || cu.state || '';
+  const wv = pick(p, ['wilaya_id', 'wilaya_code']) || state;
+  let product = pick(p, ['product', 'product_name', 'title']);
+  if (!product && Array.isArray(items)) product = items.map(i => (i.name || i.title || i.product_name || '') + (i.variant ? ' (' + i.variant + ')' : '')).filter(Boolean).join(', ');
+  const f = {
+    customer: String(name || '').trim().slice(0, 80), phone: L.normPhone(pick(p, ['phone', 'customer_phone', 'mobile', 'customer.phone']) || bl.phone || sh.phone || cu.phone || ad.phone || ''),
+    wilaya: /^\d+$/.test(String(wv)) ? +wv : L.wilayaFrom(String(wv)), commune: String(pick(p, ['commune', 'city', 'town']) || sh.city || bl.city || ad.city || '').trim().slice(0, 60),
+    address: String(pick(p, ['address', 'address1']) || sh.address_1 || bl.address_1 || ad.address1 || ad.street || ad.line1 || '').trim().slice(0, 200), product: String(product || '').slice(0, 200),
+    qty: Math.max(1, parseInt(pick(p, ['qty', 'quantity']), 10) || (Array.isArray(items) ? items.reduce((s, i) => s + (+i.quantity || +i.qty || 0), 0) : 0) || 1),
+    total: Math.round(parseFloat(pick(p, ['total', 'total_price', 'amount', 'order_total'])) || 0), ref: String(pick(p, ['ref', 'number', 'order_number', 'order_id', 'id'])).slice(0, 60),
+    notes: String(pick(p, ['notes', 'note', 'customer_note']) || '').slice(0, 300), dtype: /stop|desk|bureau|agence/i.test(String(pick(p, ['delivery_type', 'dtype', 'shipping_type']))) ? 'stopdesk' : 'home'
+  };
+  return f;
+}
+async function handleGeneric(token, raw) {
+  const mid = await verifyFor('w', token); if (!mid) throw httpErr(401, 'bad_key');
+  const m = await getDoc('merchants', mid); if (!m) throw httpErr(404, 'not_found');
+  if (m.status !== 'active') return { skipped: 'inactive' };
+  await throttle('hook:' + mid, 600, 3600e3);
+  let p; try { p = JSON.parse(raw || '{}'); } catch (e) { try { p = Object.fromEntries(new URLSearchParams(raw)); } catch (e2) { throw httpErr(400, 'bad_json'); } }
+  const pm = String(p.payment_method || p.payment_method_title || '').toLowerCase();
+  if (pm && !/cod|cash|delivery|livraison|collect|dom/.test(pm)) return { skipped: 'not_cod' };
+  const f = genericFields(p);
+  if (f.customer.length < 2 || !L.validPhone(f.phone) || !f.product) throw httpErr(400, 'invalid_order');
+  if (!f.wilaya) f.wilaya = 16;
+  if (f.ref && (await Q("SELECT 1 FROM docs WHERE col='orders' AND mid=$1 AND data->>'ref'=$2 LIMIT 1", [mid, f.ref])).length) return { skipped: 'duplicate' };
+  await putDoc('orders', 'o' + crypto.randomBytes(8).toString('hex'), await buildOrder(f, mid, 'webhook', 'webhook'));
+  return { ok: true };
+}
+async function signup(b, ip) {
+  await throttle('signup:' + ip, 5, 3600e3);
+  const login = String(b.login || '').trim().toLowerCase(), pw = String(b.password || ''), phone = L.normPhone(b.phone || '');
+  const biz = String(b.business || '').trim().slice(0, 80), owner = String(b.name || '').trim().slice(0, 80);
+  if (b.website) return { ok: true };
+  if (biz.length < 2 || owner.length < 2 || !L.validPhone(phone) || !LOGIN_RE.test(login) || pw.length < 10) throw httpErr(400, 'invalid_signup');
+  if ((await Q('SELECT 1 FROM users WHERE email=$1', [login])).length) throw httpErr(409, 'exists');
+  const cfg = await cfgOf(), mid = 'm' + crypto.randomBytes(6).toString('hex'), code = 'R' + crypto.randomBytes(4).toString('hex').toUpperCase();
+  let refBy = '';
+  const rc = String(b.ref || '').trim().toUpperCase();
+  if (/^R[0-9A-F]{8}$/.test(rc)) { const r = await Q("SELECT id FROM docs WHERE col='merchants' AND data->>'refCode'=$1 LIMIT 1", [rc]); if (r.length) refBy = r[0].id; }
+  await putDoc('merchants', mid, { id: mid, businessName: biz, ownerName: owner, phone, email: login.includes('@') ? login : '', store: String(b.store || '').trim().slice(0, 120), fee: cfg.defaultFee, billingUnit: 'order', creditLimit: 0, lang: 'ar', status: 'active', scripts: { ar: '', en: '' }, upsell: '', freeOrders: cfg.trialOrders == null ? 20 : cfg.trialOrders, refCode: code, refBy, source: 'signup', createdAt: Date.now() });
+  const id = uid();
+  await Q('INSERT INTO users(id,email,name,role,mid,hash,disabled,created,must_change) VALUES($1,$2,$3,$4,$5,$6,FALSE,$7,FALSE)', [id, login, owner, 'merchant', mid, hashPw(pw), Date.now()]);
+  const token = crypto.randomBytes(32).toString('base64url');
+  await Q('INSERT INTO sessions(token,uid,exp) VALUES($1,$2,$3)', [sha(token), id, Date.now() + SESSION_MS]);
+  return { me: { id, email: login, name: owner, role: 'merchant', merchantId: mid, mustChange: false }, cookie: setCookie(token, SESSION_MS / 1000) };
+}
+let statsCache = null;
+async function publicStats() {
+  if (statsCache && Date.now() - statsCache.t < 600e3) return statsCache.v;
+  const r = (await Q("SELECT COUNT(*)::int AS total, COUNT(*) FILTER (WHERE data->>'conf'='confirmed')::int AS conf, COUNT(*) FILTER (WHERE data->>'dstat'='delivered')::int AS del FROM docs WHERE col='orders'"))[0];
+  const ms = (await Q("SELECT COUNT(*)::int AS n FROM docs WHERE col='merchants' AND data->>'status'='active'"))[0].n, cfg = await cfgOf();
+  const v = { orders: r.total, confirmed: r.conf, delivered: r.del, merchants: ms, confRate: r.total ? Math.round(r.conf / r.total * 100) : 0, testimonials: (cfg.testimonials || []).slice(0, 6), trialOrders: cfg.trialOrders == null ? 20 : cfg.trialOrders };
+  statsCache = { t: Date.now(), v }; return v;
+}
+const BACKUP_COLS = ['merchants', 'orders', 'invoices', 'payments', 'disputes', 'config', 'secrets', 'sys'];
+async function runBackup() {
+  const day = L.dayKey(Date.now()), docs = [];
+  for (const col of BACKUP_COLS) for (const r of await Q('SELECT id,mid,data FROM docs WHERE col=$1', [col])) docs.push([col, r.id, r.mid, r.data]);
+  const users = await Q('SELECT id,email,name,role,mid,hash,disabled,created,must_change FROM users');
+  const buf = require('zlib').gzipSync(Buffer.from(JSON.stringify({ v: 1, day, docs, users })));
+  if (buf.length > 60e6) { console.error('backup too large', buf.length); return { skipped: 'too_large' }; }
+  await Q('INSERT INTO backups(day,t,n,data) VALUES($1,$2,$3,$4) ON CONFLICT(day) DO UPDATE SET t=$2,n=$3,data=$4', [day, Date.now(), docs.length, buf]);
+  await Q("DELETE FROM backups WHERE day NOT IN (SELECT day FROM backups ORDER BY day DESC LIMIT 7)");
+  return { day, n: docs.length, bytes: buf.length };
+}
+async function restoreBackup(day) {
+  const r = await Q('SELECT data FROM backups WHERE day=$1', [day]); if (!r.length) throw httpErr(404, 'no_backup');
+  const snap = JSON.parse(require('zlib').gunzipSync(r[0].data).toString());
+  for (const [col, id, , data] of snap.docs) await putDoc(col, id, data);
+  for (const u of snap.users || []) await Q('INSERT INTO users(id,email,name,role,mid,hash,disabled,created,must_change) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9) ON CONFLICT(id) DO NOTHING', [u.id, u.email, u.name, u.role, u.mid, u.hash, u.disabled, u.created, u.must_change]);
+  return { restored: snap.docs.length };
+}
+const FORM_PAGE = `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>اطلب الآن · Order</title>
+<style>:root{--g:#7C5CC4;--ink:#2A2142;--m:#675E85}*{box-sizing:border-box}body{margin:0;background:#FAF8FE;font-family:Cairo,system-ui,sans-serif;color:var(--ink);padding:16px}main{background:#fff;border:1px solid #DCCFF3;border-radius:20px;padding:22px;max-width:480px;margin:0 auto}h1{font-size:1.25rem;margin:0 0 4px}p{color:var(--m);margin:0 0 14px}label{display:block;font-weight:700;font-size:.88rem;margin:10px 0 4px}input,select,textarea{width:100%;font:inherit;padding:11px 12px;border:1.5px solid #D9CEF0;border-radius:12px;background:#fff}button{width:100%;margin-top:16px;font:inherit;font-weight:800;padding:13px;border:0;border-radius:12px;background:var(--g);color:#fff;cursor:pointer}button:disabled{opacity:.6}.ok{color:var(--g);font-weight:800;text-align:center;padding:20px 0}.err{color:#B42318;font-weight:700;margin-top:10px}.hp{position:absolute;opacity:0;width:0;height:0;min-height:0;border:0;padding:0;margin:0;pointer-events:none}.lang{max-width:480px;margin:0 auto 8px;text-align:end}.lang button{width:auto;margin:0;padding:4px 12px;background:#fff;color:var(--g);border:1px solid var(--g)}</style></head>
+<body><div class="lang"><button id="lg" type="button">EN</button></div><main><h1 id="h"></h1><p id="s"></p><form id="f" novalidate></form><div id="done" class="ok" style="display:none"></div></main>
+<script>(function(){var W=__WILAYAS__,tk=location.pathname.split('/').pop(),L='ar',S='';try{L=localStorage.getItem('l')||'ar'}catch(e){}
+var T={ar:{h:'اطلب الآن',s:'الدفع عند الاستلام. سنتصل بك لتأكيد طلبك.',n:'الاسم الكامل',p:'رقم الهاتف',w:'الولاية',c:'البلدية',a:'العنوان',pr:'المنتج',q:'الكمية',t:'المبلغ (دج)',dt:'التوصيل',home:'إلى المنزل',desk:'إلى المكتب',go:'إرسال الطلب',ok:'تم استلام طلبك. سنتصل بك قريبًا لتأكيده. شكرًا!',bad:'تأكد من الاسم ورقم الهاتف والولاية والمنتج.',sel:'اختر',lg:'EN'},
+en:{h:'Order now',s:'Cash on delivery. We will call you to confirm your order.',n:'Full name',p:'Phone number',w:'Wilaya',c:'Commune',a:'Address',pr:'Product',q:'Quantity',t:'Amount (DA)',dt:'Delivery',home:'To home',desk:'To pickup office',go:'Send order',ok:'Your order was received. We will call you shortly to confirm it. Thank you!',bad:'Please check name, phone, wilaya and product.',sel:'Select',lg:'AR'}};
+function e(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function draw(){var t=T[L],v={};[].forEach.call(document.querySelectorAll('#f [name]'),function(x){v[x.name]=x.value});document.documentElement.lang=L;document.documentElement.dir=L==='ar'?'rtl':'ltr';document.getElementById('lg').textContent=t.lg;document.getElementById('h').textContent=(S?S+' · ':'')+t.h;document.getElementById('s').textContent=t.s;
+var o='<option value="">'+t.sel+'</option>'+W.map(function(w){return'<option value="'+w[0]+'">'+w[0]+' - '+e(L==='ar'?w[2]:w[1])+'</option>'}).join('');
+document.getElementById('f').innerHTML='<label>'+t.n+'</label><input name="customer" autocomplete="name"><label>'+t.p+'</label><input name="phone" inputmode="tel" dir="ltr" autocomplete="tel"><label>'+t.w+'</label><select name="wilaya">'+o+'</select><label>'+t.c+'</label><input name="commune"><label>'+t.a+'</label><input name="address"><label>'+t.pr+'</label><input name="product"><label>'+t.q+'</label><input name="qty" type="number" min="1" value="1" dir="ltr"><label>'+t.t+'</label><input name="total" type="number" min="0" dir="ltr"><label>'+t.dt+'</label><select name="dtype"><option value="home">'+t.home+'</option><option value="stopdesk">'+t.desk+'</option></select><input class="hp" name="website" tabindex="-1" autocomplete="off"><button type="submit">'+t.go+'</button><div class="err" id="er"></div>';
+[].forEach.call(document.querySelectorAll('#f [name]'),function(x){if(v[x.name]!=null)x.value=v[x.name]})}
+document.getElementById('f').addEventListener('submit',function(ev){ev.preventDefault();var b={token:tk};[].forEach.call(ev.target.querySelectorAll('[name]'),function(x){b[x.name]=x.value});ev.target.querySelector('button').disabled=true;
+fetch('/api/public/form',{method:'POST',headers:{'Content-Type':'application/json','X-Requested-With':'amc'},body:JSON.stringify(b)}).then(function(r){if(!r.ok)throw 0;ev.target.style.display='none';var d=document.getElementById('done');d.style.display='';d.textContent=T[L].ok},function(){ev.target.querySelector('button').disabled=false;document.getElementById('er').textContent=T[L].bad})});
+document.getElementById('lg').onclick=function(){L=L==='ar'?'en':'ar';try{localStorage.setItem('l',L)}catch(e){}draw()};
+fetch('/api/public/form/'+tk).then(function(r){return r.json()}).then(function(j){S=j.store||''}).catch(function(){}).then(draw)})();</script></body></html>`.replace('__WILAYAS__', JSON.stringify(L.WILAYAS));
+
 /* ---------- request handler ---------- */
 const J = (status, body, headers) => ({ status, headers: Object.assign({ 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }, headers), body: JSON.stringify(body) });
 const readJson = s => { try { return s ? JSON.parse(s) : {}; } catch (e) { throw httpErr(400, 'bad_json'); } };
@@ -399,7 +529,9 @@ async function handle(req) {
     if (e.status) return J(e.status, { error: e.message });
     if (req.path === '/api/health') { // readable diagnosis for the owner; never echoes the connection string
       const msg = String(e && e.message || e).replace(/postgres(ql)?:\/\/\S+/gi, '[hidden]').slice(0, 200);
-      const hint = /DATABASE_URL is not set/.test(msg) ? 'Add DATABASE_URL in Netlify > Site configuration > Environment variables, then redeploy.'
+      const hint = /does not start with postgresql/.test(msg) ? 'DATABASE_URL must be the whole Neon connection string starting with postgresql:// (not only the password). Copy it again from Neon > Connect with Show password on.'
+        : /ENOTFOUND base/.test(msg) ? 'DATABASE_URL has no database address. It looks like only part of the Neon string was saved. Copy the whole string starting with postgresql://.'
+        : /DATABASE_URL is not set/.test(msg) ? 'Add DATABASE_URL in Netlify > Site configuration > Environment variables, then redeploy.'
         : /password authentication|auth/i.test(msg) ? 'The database password in DATABASE_URL is wrong. Copy a fresh connection string from Neon.'
         : /ENOTFOUND|getaddrinfo|ECONNREFUSED|timeout/i.test(msg) ? 'The database address in DATABASE_URL cannot be reached. Copy the connection string again from Neon.'
         : /SSL|TLS/i.test(msg) ? 'SSL problem: use the Neon string ending in ?sslmode=require.' : 'Unknown database problem.';
@@ -412,11 +544,17 @@ async function route(req) {
   const p = req.path, m = req.method;
   let mm;
   if (m === 'POST' && (mm = p.match(/^\/webhooks\/shopify\/([\w-]+)$/))) return J(200, await handleShopify(mm[1], req.body, req.headers['x-shopify-hmac-sha256']));
+  if (m === 'POST' && (mm = p.match(/^\/webhooks\/generic\/([\w.-]+)$/))) return J(200, await handleGeneric(mm[1], req.body));
+  if (m === 'GET' && p.startsWith('/f/')) return { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer' }, body: FORM_PAGE };
   if (m === 'GET' && p.startsWith('/c/')) return { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer', 'Content-Security-Policy': "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'" }, body: CONFIRM_PAGE };
   if (!p.startsWith('/api/')) throw httpErr(404, 'not_found');
   if (m === 'GET' && (mm = p.match(/^\/api\/public\/order\/([\w.-]+)$/))) return J(200, (await publicOrder(mm[1])).view);
   if (p === '/api/health') { const n = (await Q('SELECT COUNT(*)::int AS n FROM users'))[0].n; return J(200, { ok: true, users: n }); }
   if (m !== 'GET' && req.headers['x-requested-with'] !== 'amc') throw httpErr(403, 'csrf');
+  if (m === 'GET' && (mm = p.match(/^\/api\/public\/form\/([\w.-]+)$/))) { const mid = await verifyFor('f', mm[1]); const mer = mid && await getDoc('merchants', mid); if (!mer) throw httpErr(404, 'not_found'); return J(200, { store: mer.store || mer.businessName || '' }); }
+  if (p === '/api/public/form' && m === 'POST') { await throttle('form:' + (req.ip || 'x'), 20, 15 * 60e3); const b = readJson(req.body); return J(200, await createFromForm(String(b.token || ''), b)); }
+  if (p === '/api/public/signup' && m === 'POST') { const r = await signup(readJson(req.body), req.ip || 'x'); return r.me ? J(200, r.me, { 'Set-Cookie': r.cookie }) : J(200, r); }
+  if (p === '/api/public/stats' && m === 'GET') return J(200, await publicStats());
   if (p === '/api/public/confirm' && m === 'POST') {
     const ip = 'pub:' + (req.ip || 'x'), recent = Number((await Q('SELECT COUNT(*)::int AS n FROM attempts WHERE ip=$1 AND t>$2', [ip, Date.now() - 15 * 60e3]))[0].n);
     if (recent >= 30) throw httpErr(429, 'too_many');
@@ -427,7 +565,8 @@ async function route(req) {
     const ip = req.ip || 'x', recent = Number((await Q('SELECT COUNT(*)::int AS n FROM attempts WHERE ip=$1 AND t>$2', [ip, Date.now() - 15 * 60e3]))[0].n);
     if (recent >= 10) throw httpErr(429, 'too_many');
     const b = readJson(req.body), u = (await Q('SELECT * FROM users WHERE email=$1', [String(b.email || '').trim().toLowerCase()]))[0];
-    if (!u || u.disabled || !checkPw(String(b.password || ''), u.hash)) {
+    const portalOk = !b.portal || (b.portal === 'merchant') === (u && u.role === 'merchant');
+    if (!u || u.disabled || !portalOk || !checkPw(String(b.password || ''), u.hash)) {
       await Q('INSERT INTO attempts(ip,t) VALUES($1,$2)', [ip, Date.now()]); await Q('DELETE FROM attempts WHERE t<$1', [Date.now() - 864e5]);
       throw httpErr(401, 'bad_credentials');
     }
@@ -443,6 +582,18 @@ async function route(req) {
   const u = await userOf(req.headers); if (!u) throw httpErr(401, 'auth');
   if (p === '/api/me') return J(200, meOf(u));
   if (u.must_change && p !== '/api/password') throw httpErr(403, 'must_change');
+  if (p === '/api/channels' && m === 'GET') { const mid = u.role === 'merchant' ? u.mid : String(req.query.get('mid') || ''); if (u.role === 'staff') throw httpErr(403, 'forbidden'); return J(200, await channelsFor(mid)); }
+  if (p === '/api/backup' && m === 'GET') {
+    if (u.role !== 'owner') throw httpErr(403, 'forbidden');
+    if (req.query.get('list')) return J(200, (await Q('SELECT day,t,n,octet_length(data)::int AS bytes FROM backups ORDER BY day DESC')).map(r => ({ day: r.day, t: Number(r.t), n: r.n, bytes: r.bytes })));
+    const col = String(req.query.get('col') || ''), after = String(req.query.get('after') || '');
+    if (!BACKUP_COLS.includes(col) && col !== 'users') throw httpErr(400, 'bad_col');
+    const rows = col === 'users' ? await Q('SELECT id,email,name,role,mid,disabled,created FROM users WHERE id>$1 ORDER BY id LIMIT 1000', [after]).then(r => r.map(x => ({ id: x.id, data: x })))
+      : await Q('SELECT id,data FROM docs WHERE col=$1 AND id>$2 ORDER BY id LIMIT 1000', [col, after]);
+    return J(200, { docs: rows.map(r => ({ id: r.id, data: r.data })), next: rows.length === 1000 ? rows[rows.length - 1].id : null });
+  }
+  if (p === '/api/backup/run' && m === 'POST') { if (u.role !== 'owner') throw httpErr(403, 'forbidden'); return J(200, await runBackup()); }
+  if (p === '/api/backup/restore' && m === 'POST') { if (u.role !== 'owner') throw httpErr(403, 'forbidden'); return J(200, await restoreBackup(String(readJson(req.body).day || ''))); }
   if (p === '/api/password' && m === 'POST') {
     const b = readJson(req.body);
     if (!checkPw(String(b.current || ''), u.hash) || String(b.next || '').length < 10) throw httpErr(400, 'bad_password');
@@ -507,4 +658,5 @@ async function route(req) {
   throw httpErr(404, 'not_found');
 }
 
-module.exports = { handle, setDb, ready, fetcher, syncSheet, runSheets, pollCarriers, handleShopify, putDoc, getDoc, Q };
+module.exports = {
+  runBackup, handle, setDb, ready, fetcher, syncSheet, runSheets, pollCarriers, handleShopify, putDoc, getDoc, Q };

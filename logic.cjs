@@ -12,7 +12,7 @@ var DEFAULT_CFG = {
   open: '08:00', close: '17:00', days: [6,0,1,2,3,4],
   returnDays: 7, disputeDays: 5, dueDays: 10, suspendDays: 15,
   gap1: 30, gap2: 180, maxAttempts: 3, defaultFee: 100, retentionMonths: 12,
-  wa: '213796810558', payInfo: '', blacklist: []
+  wa: '213796810558', payInfo: '', blacklist: [], capacity: 100, slaMin: 120, trialOrders: 20, referralBonus: 20
 };
 
 /* code, English/Latin name, Arabic name. Codes 59-69 are the 11 wilayas announced in Nov 2025 (numbering as reported). */
@@ -230,16 +230,22 @@ function computeFlags(o, all, now) {
   var flags = [];
   if (BLOCK[normPhone(String(o.phone || ''))]) flags.push('blocked');
   if (!validPhone(o.phone)) flags.push('badphone');
-  var p = fold(o.product), dup = false, rets = 0;
+  var p = fold(o.product), dup = false, rets = 0, cans = 0;
   all.forEach(function (x) {
     if (x.id === o.id || x.phone !== o.phone) return;
     if (fold(x.product) === p && Math.abs((o.createdAt || now) - x.createdAt) < DAY) dup = true;
     if (x.dstat === 'returned') rets++;
+    if (x.conf === 'canceled') cans++;
   });
   if (dup) flags.push('dup24');
   if (rets >= 2) flags.push('returner');
+  if (cans >= 2) flags.push('cancelhist');
+  if (o.dtype !== 'stopdesk' && String(o.address || '').trim().length < 10) flags.push('shortaddr');
   return flags;
 }
+var RISK_W = { blocked: 100, returner: 50, badphone: 40, dup24: 30, cancelhist: 25, shortaddr: 15 };
+function riskScore(flags) { var n = 0; (flags || []).forEach(function (f) { n += RISK_W[f] || 0; }); return Math.min(100, n); }
+function riskLevel(flags) { var n = riskScore(flags); return n >= 50 ? 'high' : n >= 25 ? 'mid' : n > 0 ? 'low' : 'none'; }
 function deliveryPatch(o, inp, now) {
   var carrier = inp.carrier != null ? inp.carrier : (o.carrier || '');
   var tracking = String(inp.tracking != null ? inp.tracking : (o.tracking || '')).trim();
@@ -279,6 +285,49 @@ function kpis(orders) {
   c.delRate = c.confirmed ? c.delivered / c.confirmed : 0;
   return c;
 }
+
+function confirmerStats(orders, from) {
+  var by = {};
+  orders.forEach(function (o) {
+    var lastConf = null;
+    (o.calls || []).forEach(function (c) {
+      if (c.by === 'customer' || c.t < from) return;
+      var x = by[c.by] || (by[c.by] = { id: c.by, calls: 0, confirmed: 0, canceled: 0, noanswer: 0, days: {}, returned: 0, delivered: 0, upsold: 0, totalSec: 0, timed: 0 });
+      x.calls++; x.days[dayKey(c.t)] = 1;
+      if (c.outcome === 'confirmed') { x.confirmed++; lastConf = c.by; }
+      else if (c.outcome === 'canceled' || c.outcome === 'wrong' || c.outcome === 'duplicate') x.canceled++;
+      else if (c.outcome === 'noanswer') x.noanswer++;
+      if (c.sec) { x.totalSec += c.sec; x.timed++; }
+    });
+    if (lastConf && by[lastConf] && o.conf === 'confirmed') {
+      if (o.dstat === 'returned') by[lastConf].returned++;
+      if (o.dstat === 'delivered') by[lastConf].delivered++;
+      if (o.upsold) by[lastConf].upsold++;
+    }
+  });
+  return Object.keys(by).map(function (k) {
+    var x = by[k], nd = Math.max(1, Object.keys(x.days).length), decided = x.confirmed + x.canceled, settled = x.returned + x.delivered;
+    return { id: x.id, calls: x.calls, perDay: Math.round(x.calls / nd), confirmed: x.confirmed, confRate: decided ? x.confirmed / decided : 0,
+      noanswer: x.noanswer, returnRate: settled ? x.returned / settled : 0, settled: settled, upsold: x.upsold,
+      score: Math.round(Math.max(0, Math.min(100, (decided ? x.confirmed / decided : 0) * 60 + (1 - (settled ? x.returned / settled : 0)) * 40))) };
+  }).sort(function (a, b) { return b.calls - a.calls; });
+}
+function slaStats(orders, now, target) {
+  var n = 0, sum = 0, within = 0, waiting = 0;
+  orders.forEach(function (o) {
+    if (o.overnight) return;
+    var firstT = null;
+    (o.calls || []).forEach(function (c) { if (c.by !== 'customer' && (firstT == null || c.t < firstT)) firstT = c.t; });
+    if (firstT != null) { var m = Math.max(0, (firstT - o.createdAt) / 60000); n++; sum += m; if (m <= target) within++; }
+    else if (L_OPEN(o) && isOpen(now, DEFAULT_CFG) && now - o.createdAt > target * 60000) waiting++;
+  });
+  return { n: n, avg: n ? Math.round(sum / n) : 0, pct: n ? within / n : 0, waiting: waiting, target: target };
+}
+function L_OPEN(o) { return o.conf === 'new'; }
+function weekReport(orders, now) {
+  var W = 7 * DAY, cur = orders.filter(function (o) { return o.createdAt >= now - W; }), prev = orders.filter(function (o) { return o.createdAt < now - W && o.createdAt >= now - 2 * W; });
+  return { cur: kpis(cur), prev: kpis(prev), reasons: countBy(cur.filter(function (o) { return o.conf === 'canceled'; }), function (o) { return o.cancelReason || 'other'; }).slice(0, 3), orders: cur };
+}
 function perDay(orders, days, now) {
   var out = [], map = {}, i;
   for (i = days - 1; i >= 0; i--) { var k = dayKey(now - i * DAY); map[k] = { k: k, n: 0, c: 0 }; out.push(map[k]); }
@@ -292,6 +341,13 @@ function countBy(list, fn) {
 }
 
 /* ---------- billing ---------- */
+function freeIds(m, orders) {
+  var n = (+m.freeOrders || 0) + (+m.bonusFree || 0), set = {};
+  if (n <= 0) return set;
+  orders.filter(function (o) { return o.merchantId === m.id && o.dstat === 'delivered' && o.verified && o.deliveredAt; })
+    .sort(function (a, b) { return a.deliveredAt - b.deliveredAt; }).slice(0, n).forEach(function (o) { set[o.id] = 1; });
+  return set;
+}
 function feeFor(o, m) {
   var units = m.billingUnit === 'unit' ? Math.max(1, o.qty | 0) : 1;
   return units * (m.fee == null ? 100 : m.fee);
@@ -331,7 +387,8 @@ function merchantBilling(m, orders, invoices, payments, disputes, cfg, now) {
   var billable = mine.filter(function (o) { return isBillable(o, cfg, now, od); });
   var credits = mine.filter(function (o) { return o.invoiceId && o.dstat === 'returned' && !o.creditedIn; });
   var billableAmount = 0, creditAmount = 0;
-  billable.forEach(function (o) { billableAmount += feeFor(o, m); });
+  var free = freeIds(m, mine);
+  billable.forEach(function (o) { billableAmount += free[o.id] ? 0 : feeFor(o, m); });
   credits.forEach(function (o) {
     var inv = invById[o.invoiceId], amt = feeFor(o, m);
     if (inv) inv.items.forEach(function (it) { if (it.orderId === o.id && it.type === 'charge') amt = it.amount; });
@@ -352,10 +409,10 @@ function merchantBilling(m, orders, invoices, payments, disputes, cfg, now) {
 function buildStatement(m, orders, invoices, disputes, cfg, now, by) {
   var od = openDisputeIds(disputes), invById = {};
   invoices.forEach(function (i) { invById[i.id] = i; });
-  var items = [], orderIds = [], creditIds = [];
+  var items = [], orderIds = [], creditIds = [], free = freeIds(m, orders);
   orders.filter(function (o) { return o.merchantId === m.id; }).forEach(function (o) {
     if (isBillable(o, cfg, now, od)) {
-      items.push({ orderId: o.id, ref: o.ref || '', customer: o.customer, amount: feeFor(o, m), type: 'charge' });
+      items.push({ orderId: o.id, ref: o.ref || '', customer: o.customer, amount: free[o.id] ? 0 : feeFor(o, m), type: 'charge', free: !!free[o.id] });
       orderIds.push(o.id);
     } else if (o.invoiceId && o.dstat === 'returned' && !o.creditedIn) {
       var amt = feeFor(o, m), inv = invById[o.invoiceId];
@@ -495,7 +552,7 @@ root.L = {
   latin: latin, fold: fold, wilayaFrom: wilayaFrom, normPhone: normPhone, validPhone: validPhone, fmtPhone: fmtPhone, maskPhone: maskPhone,
   lt: lt, dayStart: dayStart, dayKey: dayKey, isOpen: isOpen, nextOpen: nextOpen, retryAt: retryAt, fromLocalInput: fromLocalInput, toLocalInput: toLocalInput,
   parseCSV: parseCSV, toCSV: toCSV, guessMap: guessMap, rowToFields: rowToFields, carrierStatus: carrierStatus,
-  newOrder: newOrder, computeFlags: computeFlags, setBlocklist: setBlocklist, deliveryPatch: deliveryPatch,
+  newOrder: newOrder, computeFlags: computeFlags, riskScore: riskScore, riskLevel: riskLevel, freeIds: freeIds, confirmerStats: confirmerStats, slaStats: slaStats, weekReport: weekReport, setBlocklist: setBlocklist, deliveryPatch: deliveryPatch,
   kpis: kpis, perDay: perDay, countBy: countBy,
   feeFor: feeFor, openDisputeIds: openDisputeIds, isBillable: isBillable, invSummary: invSummary, merchantBilling: merchantBilling,
   buildStatement: buildStatement, canDispute: canDispute, makeDemo: makeDemo

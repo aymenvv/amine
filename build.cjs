@@ -14,7 +14,7 @@ pub.forEach(f => fs.copyFileSync(f, path.join('public', f)));
     const faq = Array.from({ length: 10 }, (_, k) => k + 1).map(i => '<details><summary><span data-i18n="q' + i + '"></span><svg class="ic chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><p data-i18n="a' + i + '"></p></details>').join('');
     html = html.replace('<div class="faq" id="faqlist"></div>', '<div class="faq" id="faqlist">' + faq + '</div>');
     let n = 0;
-    html = html.replace(/(<(\w+)\b[^>]*\bdata-i18n="(\w+)"[^>]*>)(<\/\2>)/g, (m, open, tag, key, close) => (typeof T[key] === 'string' ? (n++, open + esc(T[key]) + close) : m));
+    html = html.replace(/(<(\w+)\b[^>]*\bdata-i18n="(\w+)"[^>]*>)(<\/\2>)/g, (m, open, tag, key, close) => (typeof T[key] === 'string' ? (n++, open + esc(T[key]).replace('{n}', '20') + close) : m));
     html = html.replace(/(<(\w+)\b[^>]*\bdata-unit[^>]*>)(<\/\2>)/g, (m, open, tag, close) => (T.u_da ? open + esc(T.u_da) + close : m));
     fs.writeFileSync(path.join('public', 'index.html'), html); console.log('pre-rendered', n, 'text elements');
   } catch (err) { console.log('pre-render skipped:', err.message); }

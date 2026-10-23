@@ -1,4 +1,4 @@
-<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>AL Amine Console</title><meta name="robots" content="noindex,nofollow"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230F7A3D'/%3E%3Cpath d='M17 33l10 10 20-22' fill='none' stroke='white' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>AL Amine Console</title><meta name="robots" content="noindex,nofollow"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%237C5CC4'/%3E%3Cpath d='M17 33l10 10 20-22' fill='none' stroke='white' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -6,12 +6,12 @@
 [hidden]{display:none!important}
 /* Layout: sticky top bar, scrolling tab strip, one working surface of white cards on a pale green ground. Order drawer slides in from the reading-end edge. Light only, to match the landing page. */
 :root{
-  --g900:#064E2B; --g700:#0B6B3A; --g600:#0F7A3D; --g500:#16A34A;
-  --mint:#D1F0DD; --tint:#EAF5EE; --white:#FFFFFF; --ink:#10231A; --muted:#4B6355;
-  --line:#D5E5DA; --mist:#F4F7F5; --soft:#E3EEE7;
+  --g900:#4A3480; --g700:#6B4FBB; --g600:#7C5CC4; --g500:#A98BE6;
+  --mint:#E6DAFA; --tint:#F3EEFC; --white:#FFFFFF; --ink:#2A2142; --muted:#675E85;
+  --line:#DCCFF3; --mist:#FAF8FE; --soft:#EFE9FA;
   --amber:#8A5300; --amber-bg:#FFF1CC; --red:#A32218; --red-bg:#FDE4E1; --blue:#1F4E79; --blue-bg:#E4EEF7;
   --f-ar:'Cairo',system-ui,sans-serif; --f-en:'Poppins','Cairo',system-ui,sans-serif;
-  --shadow:0 14px 34px -22px rgba(6,78,43,.55);
+  --shadow:0 14px 34px -22px rgba(74,52,128,.55);
   color-scheme:light;
 }
 *{box-sizing:border-box}
@@ -83,7 +83,7 @@ a{color:var(--g700)}
 .field>label{font-weight:600;font-size:.86rem}
 .field input,.field select,.field textarea{border:1.5px solid var(--line);border-radius:11px;background:#fff;min-height:42px;padding:8px 12px;width:100%;min-width:0}
 .field textarea{min-height:84px;resize:vertical}
-.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--g500);box-shadow:0 0 0 3px rgba(22,163,74,.15);outline:0}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--g500);box-shadow:0 0 0 3px rgba(169,139,230,.15);outline:0}
 .field input.ltrin{direction:ltr;text-align:start}
 .field .err{color:var(--red);font-size:.8rem;min-height:1em}
 .field.bad input,.field.bad select{border-color:var(--red)}
@@ -120,6 +120,7 @@ td.r,th.r{text-align:end}
 .chart-svg text{fill:var(--muted);font-size:11px;font-family:inherit}
 .chart-svg .grid{stroke:var(--soft);stroke-width:1}
 .chart-svg .b1{fill:var(--mint)} .chart-svg .b2{fill:var(--g700)}
+.donut{display:flex;align-items:center;gap:18px;flex-wrap:wrap}.donut svg{width:150px;height:150px;flex:none}.donut .dn{font-size:26px;font-weight:800;fill:var(--ink)}.donut .dl{font-size:10px;fill:var(--muted)}.donut ul{list-style:none;margin:0;padding:0;flex:1;min-width:170px}.donut li{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:.86rem}.donut li i{width:10px;height:10px;border-radius:3px;flex:none}.donut li span{flex:1}.donut li em{font-style:normal;color:var(--muted);min-width:38px;text-align:end}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.8rem;color:var(--muted);margin-top:6px}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:6px}
 .mix{display:flex;height:16px;border-radius:999px;overflow:hidden;background:var(--soft);margin-bottom:12px}
@@ -128,10 +129,10 @@ td.r,th.r{text-align:end}
 .hb .bar{height:10px;background:var(--soft);border-radius:999px;overflow:hidden}
 .hb .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--g500),var(--g700));border-radius:999px}
 .c-new{background:#8DB3D6}.c-calling{background:#E3B341}.c-confirmed{background:var(--g700)}.c-noanswer{background:#F0C86B}
-.c-postponed{background:#C7A8E0}.c-canceled{background:#D9695F}.c-wrong{background:#B58B85}.c-duplicate{background:#A9B8AE}.c-unreachable{background:#8C3A33}
+.c-postponed{background:#C7A8E0}.c-canceled{background:#D9695F}.c-wrong{background:#B58B85}.c-duplicate{background:#BDB3D6}.c-unreachable{background:#8C3A33}
 
 /* drawer + modal */
-.scrim{position:fixed;inset:0;background:rgba(6,40,22,.45);z-index:60;animation:fade .2s}
+.scrim{position:fixed;inset:0;background:rgba(50,35,90,.45);z-index:60;animation:fade .2s}
 @keyframes fade{from{opacity:0}}
 .drawer{position:fixed;inset-block:0;inset-inline-end:0;width:min(560px,100%);background:#fff;z-index:61;overflow-y:auto;box-shadow:-20px 0 50px -30px rgba(0,0,0,.6);animation:slide .25s ease;padding:20px 20px calc(30px + env(safe-area-inset-bottom,0px));display:grid;gap:16px;align-content:start}
 html[dir="rtl"] .drawer{box-shadow:20px 0 50px -30px rgba(0,0,0,.6)}
@@ -178,6 +179,20 @@ html[dir="rtl"] .drawer{animation-name:slideR}
   .hb{grid-template-columns:90px 1fr auto}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+@media (prefers-reduced-motion:no-preference){
+  #view>*{animation:vin .35s ease both}@keyframes vin{from{opacity:0;transform:translateY(8px)}}
+  .kpi,.card{transition:transform .2s ease,box-shadow .2s ease}.kpi:hover{transform:translateY(-3px);box-shadow:0 14px 26px -16px rgba(107,79,187,.5)}
+  .donut circle[stroke-dasharray]{animation:dIn .8s ease both}@keyframes dIn{from{stroke-width:0;opacity:0}}
+  .tab,.btn{transition:background .2s,color .2s,transform .15s}.btn:active{transform:scale(.97)}
+  .toast{animation:vin .25s ease both}
+}
+@media (max-width:560px){
+  #tabs,.tabs{overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch;scrollbar-width:none}.tab{flex:none}
+  .filters{width:100%}.filters .field,.filters .btn,.filters select{width:100%}
+  .donut{justify-content:center}.page-h{flex-direction:column;align-items:stretch;gap:10px}
+  .btn{min-height:46px}.card{padding:16px}table{font-size:.86rem}
+}
 </style>
 
 <header class="top">
@@ -217,7 +232,7 @@ var DEFAULT_CFG = {
   open: '08:00', close: '17:00', days: [6,0,1,2,3,4],
   returnDays: 7, disputeDays: 5, dueDays: 10, suspendDays: 15,
   gap1: 30, gap2: 180, maxAttempts: 3, defaultFee: 100, retentionMonths: 12,
-  wa: '213796810558', payInfo: '', blacklist: []
+  wa: '213796810558', payInfo: '', blacklist: [], capacity: 100, slaMin: 120, trialOrders: 20, referralBonus: 20
 };
 
 /* code, English/Latin name, Arabic name. Codes 59-69 are the 11 wilayas announced in Nov 2025 (numbering as reported). */
@@ -435,16 +450,22 @@ function computeFlags(o, all, now) {
   var flags = [];
   if (BLOCK[normPhone(String(o.phone || ''))]) flags.push('blocked');
   if (!validPhone(o.phone)) flags.push('badphone');
-  var p = fold(o.product), dup = false, rets = 0;
+  var p = fold(o.product), dup = false, rets = 0, cans = 0;
   all.forEach(function (x) {
     if (x.id === o.id || x.phone !== o.phone) return;
     if (fold(x.product) === p && Math.abs((o.createdAt || now) - x.createdAt) < DAY) dup = true;
     if (x.dstat === 'returned') rets++;
+    if (x.conf === 'canceled') cans++;
   });
   if (dup) flags.push('dup24');
   if (rets >= 2) flags.push('returner');
+  if (cans >= 2) flags.push('cancelhist');
+  if (o.dtype !== 'stopdesk' && String(o.address || '').trim().length < 10) flags.push('shortaddr');
   return flags;
 }
+var RISK_W = { blocked: 100, returner: 50, badphone: 40, dup24: 30, cancelhist: 25, shortaddr: 15 };
+function riskScore(flags) { var n = 0; (flags || []).forEach(function (f) { n += RISK_W[f] || 0; }); return Math.min(100, n); }
+function riskLevel(flags) { var n = riskScore(flags); return n >= 50 ? 'high' : n >= 25 ? 'mid' : n > 0 ? 'low' : 'none'; }
 function deliveryPatch(o, inp, now) {
   var carrier = inp.carrier != null ? inp.carrier : (o.carrier || '');
   var tracking = String(inp.tracking != null ? inp.tracking : (o.tracking || '')).trim();
@@ -484,6 +505,49 @@ function kpis(orders) {
   c.delRate = c.confirmed ? c.delivered / c.confirmed : 0;
   return c;
 }
+
+function confirmerStats(orders, from) {
+  var by = {};
+  orders.forEach(function (o) {
+    var lastConf = null;
+    (o.calls || []).forEach(function (c) {
+      if (c.by === 'customer' || c.t < from) return;
+      var x = by[c.by] || (by[c.by] = { id: c.by, calls: 0, confirmed: 0, canceled: 0, noanswer: 0, days: {}, returned: 0, delivered: 0, upsold: 0, totalSec: 0, timed: 0 });
+      x.calls++; x.days[dayKey(c.t)] = 1;
+      if (c.outcome === 'confirmed') { x.confirmed++; lastConf = c.by; }
+      else if (c.outcome === 'canceled' || c.outcome === 'wrong' || c.outcome === 'duplicate') x.canceled++;
+      else if (c.outcome === 'noanswer') x.noanswer++;
+      if (c.sec) { x.totalSec += c.sec; x.timed++; }
+    });
+    if (lastConf && by[lastConf] && o.conf === 'confirmed') {
+      if (o.dstat === 'returned') by[lastConf].returned++;
+      if (o.dstat === 'delivered') by[lastConf].delivered++;
+      if (o.upsold) by[lastConf].upsold++;
+    }
+  });
+  return Object.keys(by).map(function (k) {
+    var x = by[k], nd = Math.max(1, Object.keys(x.days).length), decided = x.confirmed + x.canceled, settled = x.returned + x.delivered;
+    return { id: x.id, calls: x.calls, perDay: Math.round(x.calls / nd), confirmed: x.confirmed, confRate: decided ? x.confirmed / decided : 0,
+      noanswer: x.noanswer, returnRate: settled ? x.returned / settled : 0, settled: settled, upsold: x.upsold,
+      score: Math.round(Math.max(0, Math.min(100, (decided ? x.confirmed / decided : 0) * 60 + (1 - (settled ? x.returned / settled : 0)) * 40))) };
+  }).sort(function (a, b) { return b.calls - a.calls; });
+}
+function slaStats(orders, now, target) {
+  var n = 0, sum = 0, within = 0, waiting = 0;
+  orders.forEach(function (o) {
+    if (o.overnight) return;
+    var firstT = null;
+    (o.calls || []).forEach(function (c) { if (c.by !== 'customer' && (firstT == null || c.t < firstT)) firstT = c.t; });
+    if (firstT != null) { var m = Math.max(0, (firstT - o.createdAt) / 60000); n++; sum += m; if (m <= target) within++; }
+    else if (L_OPEN(o) && isOpen(now, DEFAULT_CFG) && now - o.createdAt > target * 60000) waiting++;
+  });
+  return { n: n, avg: n ? Math.round(sum / n) : 0, pct: n ? within / n : 0, waiting: waiting, target: target };
+}
+function L_OPEN(o) { return o.conf === 'new'; }
+function weekReport(orders, now) {
+  var W = 7 * DAY, cur = orders.filter(function (o) { return o.createdAt >= now - W; }), prev = orders.filter(function (o) { return o.createdAt < now - W && o.createdAt >= now - 2 * W; });
+  return { cur: kpis(cur), prev: kpis(prev), reasons: countBy(cur.filter(function (o) { return o.conf === 'canceled'; }), function (o) { return o.cancelReason || 'other'; }).slice(0, 3), orders: cur };
+}
 function perDay(orders, days, now) {
   var out = [], map = {}, i;
   for (i = days - 1; i >= 0; i--) { var k = dayKey(now - i * DAY); map[k] = { k: k, n: 0, c: 0 }; out.push(map[k]); }
@@ -497,6 +561,13 @@ function countBy(list, fn) {
 }
 
 /* ---------- billing ---------- */
+function freeIds(m, orders) {
+  var n = (+m.freeOrders || 0) + (+m.bonusFree || 0), set = {};
+  if (n <= 0) return set;
+  orders.filter(function (o) { return o.merchantId === m.id && o.dstat === 'delivered' && o.verified && o.deliveredAt; })
+    .sort(function (a, b) { return a.deliveredAt - b.deliveredAt; }).slice(0, n).forEach(function (o) { set[o.id] = 1; });
+  return set;
+}
 function feeFor(o, m) {
   var units = m.billingUnit === 'unit' ? Math.max(1, o.qty | 0) : 1;
   return units * (m.fee == null ? 100 : m.fee);
@@ -536,7 +607,8 @@ function merchantBilling(m, orders, invoices, payments, disputes, cfg, now) {
   var billable = mine.filter(function (o) { return isBillable(o, cfg, now, od); });
   var credits = mine.filter(function (o) { return o.invoiceId && o.dstat === 'returned' && !o.creditedIn; });
   var billableAmount = 0, creditAmount = 0;
-  billable.forEach(function (o) { billableAmount += feeFor(o, m); });
+  var free = freeIds(m, mine);
+  billable.forEach(function (o) { billableAmount += free[o.id] ? 0 : feeFor(o, m); });
   credits.forEach(function (o) {
     var inv = invById[o.invoiceId], amt = feeFor(o, m);
     if (inv) inv.items.forEach(function (it) { if (it.orderId === o.id && it.type === 'charge') amt = it.amount; });
@@ -557,10 +629,10 @@ function merchantBilling(m, orders, invoices, payments, disputes, cfg, now) {
 function buildStatement(m, orders, invoices, disputes, cfg, now, by) {
   var od = openDisputeIds(disputes), invById = {};
   invoices.forEach(function (i) { invById[i.id] = i; });
-  var items = [], orderIds = [], creditIds = [];
+  var items = [], orderIds = [], creditIds = [], free = freeIds(m, orders);
   orders.filter(function (o) { return o.merchantId === m.id; }).forEach(function (o) {
     if (isBillable(o, cfg, now, od)) {
-      items.push({ orderId: o.id, ref: o.ref || '', customer: o.customer, amount: feeFor(o, m), type: 'charge' });
+      items.push({ orderId: o.id, ref: o.ref || '', customer: o.customer, amount: free[o.id] ? 0 : feeFor(o, m), type: 'charge', free: !!free[o.id] });
       orderIds.push(o.id);
     } else if (o.invoiceId && o.dstat === 'returned' && !o.creditedIn) {
       var amt = feeFor(o, m), inv = invById[o.invoiceId];
@@ -700,7 +772,7 @@ root.L = {
   latin: latin, fold: fold, wilayaFrom: wilayaFrom, normPhone: normPhone, validPhone: validPhone, fmtPhone: fmtPhone, maskPhone: maskPhone,
   lt: lt, dayStart: dayStart, dayKey: dayKey, isOpen: isOpen, nextOpen: nextOpen, retryAt: retryAt, fromLocalInput: fromLocalInput, toLocalInput: toLocalInput,
   parseCSV: parseCSV, toCSV: toCSV, guessMap: guessMap, rowToFields: rowToFields, carrierStatus: carrierStatus,
-  newOrder: newOrder, computeFlags: computeFlags, setBlocklist: setBlocklist, deliveryPatch: deliveryPatch,
+  newOrder: newOrder, computeFlags: computeFlags, riskScore: riskScore, riskLevel: riskLevel, freeIds: freeIds, confirmerStats: confirmerStats, slaStats: slaStats, weekReport: weekReport, setBlocklist: setBlocklist, deliveryPatch: deliveryPatch,
   kpis: kpis, perDay: perDay, countBy: countBy,
   feeFor: feeFor, openDisputeIds: openDisputeIds, isBillable: isBillable, invSummary: invSummary, merchantBilling: merchantBilling,
   buildStatement: buildStatement, canDispute: canDispute, makeDemo: makeDemo
@@ -734,6 +806,7 @@ en: {
   k_received: 'Received', k_confirmed: 'Confirmed', k_canceled: 'Canceled', k_noanswer: 'No answer / unreachable', k_shipped: 'In delivery',
   k_delivered: 'Delivered', k_returned: 'Returned', k_confrate: 'Confirmation rate', k_delrate: 'Delivery rate', k_billable: 'Billable now', k_balance: 'Unpaid balance',
   k_confrate_n: 'confirmed ÷ received', k_delrate_n: 'delivered ÷ confirmed', k_pending: 'Waiting for a call',
+  dn_h1: 'Confirmation outcome', dn_h2: 'Delivery outcome', dn_orders: 'orders', dn_confirmed: 'Confirmed', dn_canceled: 'Canceled', dn_noanswer: 'No answer / unreachable', dn_other: 'Wrong / duplicate', dn_pending: 'Pending', dn_delivered: 'Delivered', dn_transit: 'In transit', dn_returned: 'Returned', dn_notyet: 'Not shipped yet',
   ch_perday: 'Orders per day', ch_status: 'Status mix', ch_reasons: 'Cancellation reasons', ch_wilayas: 'Top wilayas', lg_received: 'Received', lg_confirmed: 'Confirmed',
   no_reasons: 'No cancellations in this period.', no_wilayas: 'No orders in this period.',
   al_suspend: '{n} merchant(s) overdue {d}+ days: consider suspending', al_unverified: '{n} delivery report(s) waiting for verification',
@@ -833,6 +906,7 @@ ar: {
   k_received: 'المستلمة', k_confirmed: 'المؤكدة', k_canceled: 'الملغاة', k_noanswer: 'لا يرد / تعذّر الوصول', k_shipped: 'قيد التوصيل',
   k_delivered: 'المسلّمة', k_returned: 'المرتجعة', k_confrate: 'نسبة التأكيد', k_delrate: 'نسبة التسليم', k_billable: 'قابل للفوترة الآن', k_balance: 'رصيد غير مدفوع',
   k_confrate_n: 'المؤكدة ÷ المستلمة', k_delrate_n: 'المسلّمة ÷ المؤكدة', k_pending: 'بانتظار الاتصال',
+  dn_h1: 'نتيجة التأكيد', dn_h2: 'نتيجة التوصيل', dn_orders: 'طلب', dn_confirmed: 'مؤكَّد', dn_canceled: 'ملغى', dn_noanswer: 'لا رد / لا يمكن الوصول', dn_other: 'خاطئ / مكرر', dn_pending: 'قيد الانتظار', dn_delivered: 'تم التسليم', dn_transit: 'قيد التوصيل', dn_returned: 'مُرجَع', dn_notyet: 'لم يُشحن بعد',
   ch_perday: 'الطلبات يوميًا', ch_status: 'توزيع الحالات', ch_reasons: 'أسباب الإلغاء', ch_wilayas: 'أكثر الولايات', lg_received: 'المستلمة', lg_confirmed: 'المؤكدة',
   no_reasons: 'لا إلغاءات في هذه الفترة.', no_wilayas: 'لا طلبات في هذه الفترة.',
   al_suspend: '{n} تاجر متأخر {d}+ يومًا: فكّر في إيقافه', al_unverified: '{n} تقرير تسليم ينتظر التحقق',
@@ -911,7 +985,7 @@ ar: {
 };
 
 Object.assign(window.I18N.en, {
-  login_h: 'Sign in', pw_force_h: 'Choose your own password', pw_force_p: 'For security, replace the temporary password you were given before you continue. Use 10 or more characters.', login_email: 'Email or username', srv_down_h: 'The server is not responding.', srv_down_p: 'Sign-in will fail until it is fixed. Check that the database link (DATABASE_URL) is set in Netlify and redeploy. This address should say ok:', login_pw: 'Password', login_btn: 'Sign in', login_err: 'Wrong email or password.', login_many: 'Too many attempts. Try again in 15 minutes.',
+  login_h: 'Team sign in', login_h_m: 'Merchant portal', login_sub_m: 'AL Amine Confirmation · sign in to see your orders', pw_force_h: 'Choose your own password', pw_force_p: 'For security, replace the temporary password you were given before you continue. Use 10 or more characters.', login_email: 'Email or username', srv_down_h: 'The server is not responding.', srv_down_p: 'Sign-in will fail until it is fixed. Check that the database link (DATABASE_URL) is set in Netlify and redeploy. This address should say ok:', login_pw: 'Password', login_btn: 'Sign in', login_err: 'Wrong email or password.', login_many: 'Too many attempts. Try again in 15 minutes.',
   login_sub: 'AL Amine Confirmation', logout: 'Sign out', pw_change: 'Password', pw_h: 'Change password', pw_cur: 'Current password', pw_new: 'New password (10+ characters)', pw_ok: 'Password changed.', pw_bad: 'Check the current password; the new one needs 10+ characters.',
   role_merchant: 'Merchant', tab_mydash: 'My dashboard', m_integr: 'Connections', srv_use_accounts: 'Team members are managed under Settings > Accounts.',
   ig_h: 'Connections for {m}', ig_sheet: 'Google Sheet link', ig_sheet_hint: 'Share the sheet as "Anyone with the link can view". New rows are imported every 10 minutes. The header row should have name, phone, wilaya, product, quantity, total.',
@@ -924,7 +998,7 @@ Object.assign(window.I18N.en, {
   md_h: 'Order details', md_status: 'Status'
 });
 Object.assign(window.I18N.ar, {
-  login_h: 'تسجيل الدخول', pw_force_h: 'اختر كلمة سرك الخاصة', pw_force_p: 'لأمانك، استبدل كلمة السر المؤقتة التي أُعطيت لك قبل المتابعة. استعمل 10 أحرف فأكثر.', login_email: 'البريد الإلكتروني أو اسم المستخدم', srv_down_h: 'الخادم لا يستجيب.', srv_down_p: 'لن ينجح الدخول قبل إصلاحه. تأكد من إضافة رابط قاعدة البيانات (DATABASE_URL) في Netlify ثم أعد النشر. يجب أن يظهر هنا ok:', login_pw: 'كلمة السر', login_btn: 'دخول', login_err: 'البريد أو كلمة السر غير صحيحة.', login_many: 'محاولات كثيرة. حاول بعد 15 دقيقة.',
+  login_h: 'دخول الفريق', login_h_m: 'بوابة التجّار', login_sub_m: 'الأمين للتأكيد · سجّل الدخول لمتابعة طلباتك', pw_force_h: 'اختر كلمة سرك الخاصة', pw_force_p: 'لأمانك، استبدل كلمة السر المؤقتة التي أُعطيت لك قبل المتابعة. استعمل 10 أحرف فأكثر.', login_email: 'البريد الإلكتروني أو اسم المستخدم', srv_down_h: 'الخادم لا يستجيب.', srv_down_p: 'لن ينجح الدخول قبل إصلاحه. تأكد من إضافة رابط قاعدة البيانات (DATABASE_URL) في Netlify ثم أعد النشر. يجب أن يظهر هنا ok:', login_pw: 'كلمة السر', login_btn: 'دخول', login_err: 'البريد أو كلمة السر غير صحيحة.', login_many: 'محاولات كثيرة. حاول بعد 15 دقيقة.',
   login_sub: 'الأمين للتأكيد', logout: 'خروج', pw_change: 'كلمة السر', pw_h: 'تغيير كلمة السر', pw_cur: 'كلمة السر الحالية', pw_new: 'كلمة السر الجديدة (10 أحرف فأكثر)', pw_ok: 'تم تغيير كلمة السر.', pw_bad: 'تحقق من كلمة السر الحالية؛ الجديدة تحتاج 10 أحرف فأكثر.',
   role_merchant: 'تاجر', tab_mydash: 'لوحتي', m_integr: 'الربط', srv_use_accounts: 'يُدار أعضاء الفريق من الإعدادات > الحسابات.',
   ig_h: 'ربط {m}', ig_sheet: 'رابط Google Sheet', ig_sheet_hint: 'شارك الجدول بصيغة «أي شخص لديه الرابط يمكنه العرض». تُستورد الصفوف الجديدة كل 10 دقائق. يجب أن يحتوي الصف الأول على: الاسم، الهاتف، الولاية، المنتج، الكمية، المبلغ.',
@@ -952,6 +1026,43 @@ Object.assign(window.I18N.ar, {
   tm_quality: 'التسليم بعد التأكيد', tm_quality_n: 'المسلّمة ÷ (المسلّمة + المرتجعة)', tm_perday: 'المكالمات والتأكيدات يوميًا', tm_mix: 'نتائج المكالمات',
   tm_recent: 'آخر المكالمات', tm_none: 'لا توجد مكالمات في هذه الفترة.', tm_view: 'فتح', tm_back: 'كل المؤكّدين', tm_col_who: 'المؤكِّد', tm_col_when: 'الوقت', tm_col_customer: 'الزبون', tm_col_merchant: 'التاجر', tm_col_result: 'النتيجة',
   tm_nostaff: 'لا يوجد مؤكّدون بعد. أضف أعضاء الفريق من الإعدادات > الحسابات.', tm_total: 'مجموع الفريق', tm_c_calls: 'مكالمة', tm_c_conf: 'مؤكدة'
+});
+
+Object.assign(window.I18N.en, {
+  ch_h: 'Order channels & referral', ch_p: 'Three ways orders reach us without typing them in by hand. Share the links with the store owner.',
+  ch_form: 'Public order form', ch_form_h: 'Put this link in your Facebook / Instagram bio or ads. Customers fill it in and the order arrives here.',
+  ch_hook: 'Store webhook (WooCommerce, YouCan, any store)', ch_hook_h: 'Paste into the store: Settings > Webhooks > order created (JSON). Only cash-on-delivery orders are accepted.',
+  ch_ref: 'Referral link', ch_ref_h: 'Share with other merchants. Ask us for free orders once they are active.',
+  free_note: 'Free trial: {u} of {n} free orders used. Free orders are not billed.', m_export: 'Export orders (CSV)', m_free: 'Free trial orders', m_bonus: 'Bonus free orders', m_upsell: 'Upsell offer (shown to the confirmer)',
+  wk_h: 'Weekly report', wk_print: 'Print / save as PDF', wk_this: 'Last 7 days', wk_prev: 'Week before', wk_delta: 'Change', wk_reasons: 'Top cancellation reasons',
+  ref_signup: 'New signup', ref_by: 'Referred by {n}', ref_kids: 'Referred {k} merchant(s) with {d} delivered orders so far.', ref_grant: 'Grant {b} free orders',
+  sla_h: 'Response time', sla_p: 'How fast new orders get their first call (daytime orders only). Target: {m} minutes.', sla_avg: 'Average to first call', sla_pct: 'Within target', sla_wait: 'Waiting too long now', sla_min: 'min',
+  bk_h: 'Backup & restore', bk_p: 'A copy of all data is saved automatically every night (last 7 kept). You can also download everything to your computer.', bk_download: 'Download full backup', bk_run: 'Back up now', bk_restore: 'Restore',
+  bk_secret: 'The download contains private keys and customer data. Keep it safe.', bk_none: 'No nightly backup yet. Press "Back up now".', bk_docs: 'records', bk_working: 'Preparing backup...', bk_fail: 'Backup failed. Try again.',
+  bk_confirm: 'Restore data from {d}? Records from that backup are put back; newer changes to the same records are overwritten.', bk_restored: 'Restored. Reloading...',
+  al_signups: '{n} new merchant signup(s) this week - open Merchants to see their details', rk_high: 'High risk', rk_mid: 'Medium risk', fl_cancelhist: 'Canceled before', fl_shortaddr: 'Short address',
+  al_capacity: '{n} calls waiting, more than the team capacity ({c}/day)', al_sla: '{n} new orders waited more than {m} min without a call',
+  s_capacity: 'Calls per confirmer per day', s_sla: 'Target minutes to first call', s_trial: 'Free orders for new signups', s_refb: 'Free orders per referral',
+  s_testi: 'Merchant testimonials (landing page)', s_testi_h: 'One per line: name | store | what they said. Only real, approved quotes. They appear on the landing page.',
+  q_upsell: 'Upsell offer', q_upsold: 'Customer accepted the extra offer', q_upsold_k: 'Upsells'
+});
+Object.assign(window.I18N.ar, {
+  ch_h: 'قنوات الطلبات والإحالة', ch_p: 'ثلاث طرق تصلنا بها الطلبات دون إدخالها يدويًا. شارك الروابط مع صاحب المتجر.',
+  ch_form: 'نموذج الطلب العام', ch_form_h: 'ضع الرابط في صفحة فيسبوك أو إنستغرام أو الإعلانات. يملأه الزبون وتصل الطلبية إلى هنا.',
+  ch_hook: 'ويب هوك المتجر (WooCommerce وYouCan وأي متجر)', ch_hook_h: 'الصقه في المتجر: الإعدادات > Webhooks > إنشاء طلب (JSON). تُقبل فقط الطلبات بالدفع عند الاستلام.',
+  ch_ref: 'رابط الإحالة', ch_ref_h: 'شاركه مع تجّار آخرين. اطلب منا طلبات مجانية عندما يبدأ نشاطهم.',
+  free_note: 'تجربة مجانية: استُعمل {u} من {n} طلبًا مجانيًا. الطلبات المجانية لا تُحتسب في الفاتورة.', m_export: 'تصدير الطلبات (CSV)', m_free: 'طلبات التجربة المجانية', m_bonus: 'طلبات مجانية إضافية', m_upsell: 'عرض إضافي (يظهر للمؤكِّد)',
+  wk_h: 'التقرير الأسبوعي', wk_print: 'طباعة / حفظ PDF', wk_this: 'آخر 7 أيام', wk_prev: 'الأسبوع السابق', wk_delta: 'التغيّر', wk_reasons: 'أهم أسباب الإلغاء',
+  ref_signup: 'تسجيل جديد', ref_by: 'بإحالة من {n}', ref_kids: 'أحال {k} تاجر(ًا) مع {d} طلبًا مسلَّمًا حتى الآن.', ref_grant: 'امنح {b} طلبًا مجانيًا',
+  sla_h: 'سرعة الاستجابة', sla_p: 'سرعة أول اتصال بالطلبات الجديدة (طلبات النهار فقط). الهدف: {m} دقيقة.', sla_avg: 'متوسط الوقت لأول اتصال', sla_pct: 'ضمن الهدف', sla_wait: 'تنتظر طويلًا الآن', sla_min: 'د',
+  bk_h: 'النسخ الاحتياطي والاستعادة', bk_p: 'تُحفظ نسخة من كل البيانات تلقائيًا كل ليلة (آخر 7 نسخ). ويمكنك أيضًا تنزيل كل شيء على حاسوبك.', bk_download: 'تنزيل نسخة كاملة', bk_run: 'انسخ الآن', bk_restore: 'استعادة',
+  bk_secret: 'الملف يحتوي مفاتيح خاصة وبيانات زبائن. احتفظ به بأمان.', bk_none: 'لا توجد نسخة ليلية بعد. اضغط «انسخ الآن».', bk_docs: 'سجل', bk_working: 'جارٍ تجهيز النسخة...', bk_fail: 'فشل النسخ. حاول مجددًا.',
+  bk_confirm: 'استعادة البيانات من {d}؟ تُعاد سجلات تلك النسخة وتُستبدل التغييرات الأحدث على نفس السجلات.', bk_restored: 'تمت الاستعادة. جارٍ إعادة التحميل...',
+  al_signups: '{n} تسجيل(ات) تاجر جديدة هذا الأسبوع - افتح التجّار لرؤية بياناتهم', rk_high: 'خطر مرتفع', rk_mid: 'خطر متوسط', fl_cancelhist: 'ألغى سابقًا', fl_shortaddr: 'عنوان قصير',
+  al_capacity: '{n} مكالمة بالانتظار، أكثر من طاقة الفريق ({c}/اليوم)', al_sla: '{n} طلبات جديدة انتظرت أكثر من {m} دقيقة دون اتصال',
+  s_capacity: 'عدد المكالمات لكل مؤكِّد يوميًا', s_sla: 'الهدف بالدقائق لأول اتصال', s_trial: 'طلبات مجانية للتسجيلات الجديدة', s_refb: 'طلبات مجانية لكل إحالة',
+  s_testi: 'آراء التجّار (الصفحة الرئيسية)', s_testi_h: 'واحد في كل سطر: الاسم | المتجر | ما قاله. اقتباسات حقيقية وموافَق عليها فقط. تظهر في الصفحة الرئيسية.',
+  q_upsell: 'عرض إضافي', q_upsold: 'قبل الزبون العرض الإضافي', q_upsold_k: 'عروض إضافية مقبولة'
 });
 
 (function(){
@@ -1279,7 +1390,8 @@ function flagsHTML(o) {
   var f = (o.flags || []).slice();
   if (o.overnight && o.conf === 'new') f.push('overnight');
   if (!f.length) return '';
-  return '<span class="flags">' + f.map(function (x) { return '<span class="bdg ' + (x === 'overnight' ? 'info' : x === 'blocked' ? 'no' : 'wait') + '">' + T('fl_' + x) + '</span>'; }).join('') + '</span>';
+  var rl = L.riskLevel(o.flags);
+  return '<span class="flags">' + (rl === 'high' || rl === 'mid' ? '<span class="bdg ' + (rl === 'high' ? 'no' : 'wait') + '">' + T('rk_' + rl) + '</span>' : '') + f.map(function (x) { return '<span class="bdg ' + (x === 'overnight' ? 'info' : x === 'blocked' ? 'no' : 'wait') + '">' + T('fl_' + x) + '</span>'; }).join('') + '</span>';
 }
 function invBadge(s) {
   var c = { paid: 'ok', partial: 'wait', unpaid: 'info', settled: 'mute' }[s.status];
@@ -1350,15 +1462,45 @@ function kpiCard(label, value, cls, note) {
 
 /* ---- overview ---- */
 function alertsHTML() {
-  var items = [], susp = 0, pend = 0, c = counts();
-  vals(S.merchants).forEach(function (m) { if (m.status === 'pending') pend++; if (billingOf(m).suggestSuspend) susp++; });
+  var items = [], susp = 0, pend = 0, fresh = 0, c = counts();
+  vals(S.merchants).forEach(function (m) { if (m.source === 'signup' && m.createdAt > Date.now() - 7 * L.DAY) fresh++; if (m.status === 'pending') pend++; if (billingOf(m).suggestSuspend) susp++; });
   if (c.queue) items.push(['queue', '', t('al_queue', { n: c.queue })]);
+  if (S.role !== 'merchant') {
+    var cap = Math.max(1, Object.keys(S.staff).length) * (S.cfg.capacity || 100);
+    if (c.queue > cap) items.push(['team', 'red', t('al_capacity', { n: c.queue, c: cap })]);
+    var sl = L.slaStats(vals(S.orders).filter(function (o) { return o.createdAt >= Date.now() - 7 * L.DAY; }), Date.now(), S.cfg.slaMin || 120);
+    if (sl.waiting) items.push(['queue', 'red', t('al_sla', { n: sl.waiting, m: S.cfg.slaMin || 120 })]);
+  }
   if (susp) items.push(['billing', 'red', t('al_suspend', { n: susp, d: S.cfg.suspendDays })]);
   if (c.delivery) items.push(['delivery', '', t('al_unverified', { n: c.delivery })]);
   if (c.disputes) items.push(['disputes', '', t('al_disputes', { n: c.disputes })]);
   if (pend) items.push(['merchants', '', t('al_pending', { n: pend })]);
+  if (fresh && S.role !== 'merchant') items.unshift(['merchants', '', t('al_signups', { n: fresh })]);
   if (!items.length) return '<div class="alerts"><span class="alert green">' + T('al_none') + '</span></div>';
   return '<div class="alerts">' + items.map(function (i) { return '<button class="alert ' + i[1] + '" type="button" data-act="tab" data-id="' + i[0] + '">' + esc(i[2]) + '</button>'; }).join('') + '</div>';
+}
+function donut(parts, label) {
+  var tot = 0, R = 52, C = 2 * Math.PI * R, off = 0, g = 2.5, segs = '', rows = '';
+  parts.forEach(function (p) { tot += p.n; });
+  parts.forEach(function (p) {
+    var pc = tot ? Math.round(p.n / tot * 100) : 0;
+    if (tot && p.n) {
+      var len = Math.max(0.5, p.n / tot * C - (parts.filter(function (q) { return q.n; }).length > 1 ? g : 0));
+      segs += '<circle cx="70" cy="70" r="' + R + '" fill="none" stroke="' + p.c + '" stroke-width="18" stroke-dasharray="' + len.toFixed(2) + ' ' + (C - len).toFixed(2) + '" stroke-dashoffset="' + (-off).toFixed(2) + '" transform="rotate(-90 70 70)"><title>' + esc(p.label) + ': ' + p.n + ' (' + pc + '%)</title></circle>';
+    }
+    off += tot ? p.n / tot * C : 0;
+    rows += '<li><i style="background:' + p.c + '"></i><span>' + esc(p.label) + '</span><b class="num">' + p.n + '</b><em class="num">' + pc + '%</em></li>';
+  });
+  return '<div class="donut"><svg viewBox="0 0 140 140" role="img" aria-label="' + esc(label) + ': ' + parts.map(function (p) { return p.label + ' ' + p.n; }).join(', ') + '">' +
+    '<circle cx="70" cy="70" r="' + R + '" fill="none" stroke="var(--soft)" stroke-width="18"/>' + segs +
+    '<text x="70" y="68" text-anchor="middle" class="dn">' + nf(tot) + '</text><text x="70" y="84" text-anchor="middle" class="dl">' + esc(T('dn_orders')) + '</text></svg><ul>' + rows + '</ul></div>';
+}
+function donutCards(k) {
+  var pend = k.pending, other = k.wrong + k.duplicate, na = k.noanswer + k.unreachable;
+  var notYet = Math.max(0, k.confirmed - k.delivered - k.shipped - k.returned);
+  var a = [{ label: t('dn_confirmed'), n: k.confirmed, c: '#6B4FBB' }, { label: t('dn_canceled'), n: k.canceled, c: '#C2410C' }, { label: t('dn_noanswer'), n: na, c: '#E3B341' }, { label: t('dn_other'), n: other, c: '#948DAE' }, { label: t('dn_pending'), n: pend, c: '#6FA3D0' }];
+  var b = [{ label: t('dn_delivered'), n: k.delivered, c: '#6B4FBB' }, { label: t('dn_transit'), n: k.shipped, c: '#6FA3D0' }, { label: t('dn_returned'), n: k.returned, c: '#C2410C' }, { label: t('dn_notyet'), n: notYet, c: '#D6D0E6' }];
+  return '<div class="grid2"><div class="card"><h2>' + T('dn_h1') + '</h2>' + donut(a, t('dn_h1')) + '</div><div class="card"><h2>' + T('dn_h2') + '</h2>' + donut(b, t('dn_h2')) + '</div></div>';
 }
 function dashBody(mid) {
   var now = Date.now(), scope = vals(S.orders).filter(function (o) { return !mid || o.merchantId === mid; });
@@ -1376,6 +1518,7 @@ function dashBody(mid) {
     kpiCard(t('k_delivered'), N(k.delivered), 'good') + kpiCard(t('k_returned'), N(k.returned), k.returned ? 'bad' : '') +
     kpiCard(t('k_confrate'), pct(k.confRate), 'good', t('k_confrate_n')) + kpiCard(t('k_delrate'), pct(k.delRate), 'good', t('k_delrate_n')) +
     kpiCard(t('k_billable'), money(billable)) + kpiCard(t('k_balance'), money(balance), balance ? 'bad' : '') + '</div>' +
+    donutCards(k) +
     '<div class="grid2"><div class="card"><h2>' + T('ch_perday') + '</h2>' + barChart(L.perDay(scope, days, now)) + '</div>' +
     '<div class="card"><h2>' + T('ch_status') + '</h2>' + (list.length ? mixHTML(list) : '<p class="muted">' + T('no_wilayas') + '</p>') + '</div>' +
     '<div class="card"><h2>' + T('ch_reasons') + '</h2>' + (reasons.length ? hbars(reasons) : '<p class="muted">' + T('no_reasons') + '</p>') + '</div>' +
@@ -1481,6 +1624,7 @@ function queueCard(o) {
     h += '<div class="phone-box"><span class="p num">' + esc(L.maskPhone(o.phone)) + '</span><button class="btn" type="button" data-act="qStart" data-id="' + esc(o.id) + '">' + T('q_start') + '</button><button class="btn line" type="button" data-act="qNext">' + T('q_next') + '</button></div><p class="muted small">' + T('q_hidden') + '</p>';
   }
   h += '<div><h3 class="small muted" style="margin-bottom:6px">' + T('q_script') + '</h3><div class="script">' + esc(scriptFor(o)) + '</div></div>';
+  if (m.upsell) h += '<div><h3 class="small muted" style="margin:10px 0 6px">' + T('q_upsell') + '</h3><div class="script">' + esc(m.upsell) + '</div>' + (started ? '<label class="check" style="margin-top:6px"><input type="checkbox" id="q-ups"> ' + T('q_upsold') + '</label>' : '') + '</div>';
   var last = (o.calls || []).slice(-3).reverse();
   if (last.length) h += '<ul class="hist">' + last.map(function (c) { return '<li><time>' + esc(fmtD(c.t, true)) + '</time><span>' + T('conf_' + (c.outcome === 'postponed' ? 'postponed' : c.outcome)) + (c.note ? ': ' + esc(c.note) : '') + '</span></li>'; }).join('') + '</ul>';
   if (started) {
@@ -1552,8 +1696,9 @@ function merchantDash(id) {
   var b = billingOf(m), mine = ordersOf(id).slice().sort(function (a, b2) { return b2.createdAt - a.createdAt; });
   var head = '<div class="page-h"><div>' + (mer ? '' : '<button class="btn line sm" type="button" data-act="mBack">← ' + T('m_back') + '</button>') + '<h1 style="margin-top:8px">' + esc(m.businessName) + ' ' + merchStatusBadge(m) + '</h1><div class="muted small">' + T('m_view_h') + ' · ' + esc(m.ownerName) + ' · <span class="num">' + esc(L.fmtPhone(m.phone)) + '</span></div></div>' +
     '<div class="filters">' + rangeSelect() + (mer ? '' : '<a class="btn line" target="_blank" rel="noopener" href="' + esc(waLink(m.phone, summaryText(m))) + '">' + T('m_share') + '</a>') +
-    (mer ? '' : '<button class="btn line" type="button" data-act="mCarrierCsv" data-id="' + esc(id) + '">' + T('m_carrier_csv') + '</button>') + '</div></div>';
-  var h = head + (mer ? '' : '<div class="note">' + T('m_view_note') + '</div>') + dashBody(id);
+    (mer ? '' : '<button class="btn line" type="button" data-act="mCarrierCsv" data-id="' + esc(id) + '">' + T('m_carrier_csv') + '</button>') +
+    '<button class="btn line" type="button" data-act="mExport" data-id="' + esc(id) + '">' + T('m_export') + '</button></div></div>';
+  var h = head + (mer ? '' : '<div class="note">' + T('m_view_note') + '</div>') + referralNote(m) + trialNote(m) + dashBody(id) + weeklyCard(id) + channelsCard(id);
   h += '<div class="card"><h2>' + T('m_statements') + '</h2><p class="muted small" style="margin-bottom:10px">' + T('b_rule', { d: S.cfg.returnDays, f: m.fee }) + '</p>' + invoiceTable(b.invoices.slice(), false) + '</div>';
   h += '<div class="card"><h2>' + T('m_recent') + '</h2>' + (mine.length ? '<div class="tbl-wrap"><table><thead><tr><th>' + T('col_created') + '</th><th>' + T('col_customer') + '</th><th>' + T('col_wilaya') + '</th><th class="r">' + T('col_total') + '</th><th>' + T('col_conf') + '</th><th>' + T('col_delivery') + '</th></tr></thead><tbody>' +
     mine.slice(0, 15).map(function (o) { return '<tr class="click" data-act="openOrder" data-id="' + esc(o.id) + '"><td>' + esc(fmtD(o.createdAt)) + '</td><td><b>' + esc(o.customer) + '</b><div class="cell-sub">' + esc(o.product) + '</div></td><td>' + esc(wname(o.wilaya)) + '</td><td class="r">' + money(o.total) + '</td><td>' + bConf(o.conf) + '</td><td>' + bDs(o) + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<p class="muted">' + T('no_orders') + '</p>') + '</div>';
@@ -1713,11 +1858,14 @@ VIEWS.settings = function () {
     num('cf-gap1', 's_gap1', c.gap1) + num('cf-gap2', 's_gap2', c.gap2) + num('cf-fee', 's_fee', c.defaultFee) + num('cf-ret', 's_retention', c.retentionMonths) +
     '<div class="field"><label for="cf-wa">' + T('s_wa') + '</label><input id="cf-wa" class="ltrin" value="' + esc(c.wa) + '"></div>' +
     '<div class="field wide"><label for="cf-pay">' + T('s_payinfo') + '</label><textarea id="cf-pay" rows="3" placeholder="CCP / RIP / BaridiMob...">' + esc(c.payInfo || '') + '</textarea></div>' +
+    num('cf-cap', 's_capacity', c.capacity == null ? 100 : c.capacity) + num('cf-sla', 's_sla', c.slaMin == null ? 120 : c.slaMin) + num('cf-trial', 's_trial', c.trialOrders == null ? 20 : c.trialOrders) + num('cf-refb', 's_refb', c.referralBonus == null ? 20 : c.referralBonus) +
+    '<div class="field wide"><label for="cf-tst">' + T('s_testi') + '</label><textarea id="cf-tst" rows="3" placeholder="Karim | Atlas Gadgets | ...">' + esc((c.testimonials || []).map(function (x) { return [x.name, x.store, x.text].join(' | '); }).join('\n')) + '</textarea><span class="small muted">' + T('s_testi_h') + '</span></div>' +
     '<div class="field wide"><label for="cf-bl">' + T('s_blacklist') + '</label><textarea id="cf-bl" class="ltrin" rows="3" placeholder="0550123456, 0661234567">' + esc((c.blacklist || []).join(', ')) + '</textarea><p class="muted small">' + T('s_blacklist_p') + '</p></div></div>' +
     '<div style="margin-top:14px"><button class="btn" type="button" data-act="cfgSave">' + T('save') + '</button></div></div>';
   var staffRows = Object.keys(S.staff).map(function (id) { return '<li style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0"><span>' + esc(nm(id)) + (id === S.uid ? ' <span class="bdg ok">' + T('s_joined') + '</span>' : '') + '</span><button class="btn red sm" type="button" data-act="staffRemove" data-id="' + esc(id) + '">' + T('remove') + '</button></li>'; }).join('');
   h += '<div class="card"><h2>' + T('s_team') + '</h2><p class="muted small" style="margin-bottom:10px">' + T('s_team_p') + '</p><ul>' + staffRows + '</ul>' +
     (S.staff[S.uid] ? '' : '<button class="btn line" type="button" data-act="staffJoin">' + T('s_join') + '</button>') + '</div>';
+  h += backupCard();
   h += '<div class="card"><h2>' + T('s_data') + '</h2><p class="muted small" style="margin-bottom:10px">' + T('s_anon_p') + '</p><div style="display:flex;gap:8px;flex-wrap:wrap">' +
     '<button class="btn line" type="button" data-act="anonymize">' + T('s_anon') + '</button><button class="btn line" type="button" data-act="exportAll">' + T('s_export_all') + '</button></div></div>';
   h += '<div class="card"><h2>' + T('s_demo_h') + '</h2><p class="muted small" style="margin-bottom:10px">' + T('s_demo_p') + '</p><div style="display:flex;gap:8px;flex-wrap:wrap">' +
@@ -2001,7 +2149,7 @@ ACT.qOutcome = function (el) {
   var o = S.orders[el.getAttribute('data-id')]; if (!o) return;
   var out = el.getAttribute('data-out'), now = Date.now(), cfg = S.cfg, note = v('q-note').trim(), patch = {}, msg = t('q_done');
   var attempt = (o.attempts || 0) + 1;
-  if (out === 'confirmed') { patch = { conf: 'confirmed', nextCall: null }; msg = t('q_conf_done'); }
+  if (out === 'confirmed') { patch = { conf: 'confirmed', nextCall: null }; msg = t('q_conf_done'); var up = document.getElementById('q-ups'); if (up && up.checked) patch.upsold = true; }
   else if (out === 'noanswer') {
     if (attempt >= cfg.maxAttempts) { patch = { conf: 'unreachable', attempts: attempt, nextCall: null }; msg = t('q_unreach_done'); }
     else { var nx = L.retryAt(now, attempt, cfg); patch = { conf: 'noanswer', attempts: attempt, nextCall: nx }; msg = t('q_noanswer_done', { w: fmtD(nx, true) }); }
@@ -2040,6 +2188,8 @@ function merchantForm(m) {
     fld('mf-fee', 'm_fee', m.fee, { cls: 'ltrin', type: 'number' }) + sel('mf-unit', 'm_unit', [['order', t('mu_order')], ['unit', t('mu_unit')]], m.billingUnit) +
     fld('mf-limit', 'm_limit', m.creditLimit || 0, { cls: 'ltrin', type: 'number' }) + sel('mf-lang', 'm_lang', [['ar', 'العربية'], ['en', 'English']], m.lang) +
     sel('mf-status', 'm_status', [['pending', t('ms_pending')], ['active', t('ms_active')], ['suspended', t('ms_suspended')]], m.status) +
+    fld('mf-free', 'm_free', m.freeOrders || 0, { cls: 'ltrin', type: 'number' }) + fld('mf-bonus', 'm_bonus', m.bonusFree || 0, { cls: 'ltrin', type: 'number' }) +
+    '<div class="field wide"><label for="mf-ups">' + T('m_upsell') + '</label><textarea id="mf-ups">' + esc(m.upsell || '') + '</textarea></div>' +
     '<div class="field wide"><label for="mf-sar">' + T('m_script_ar') + '</label><textarea id="mf-sar">' + esc((m.scripts || {}).ar || '') + '</textarea></div>' +
     '<div class="field wide"><label for="mf-sen">' + T('m_script_en') + '</label><textarea id="mf-sen">' + esc((m.scripts || {}).en || '') + '</textarea><span class="small muted">' + T('m_script_hint') + '</span></div></div>' +
     '<div class="acts"><button class="btn line" type="button" data-act="closeModal">' + T('cancel') + '</button><button class="btn" type="button" data-act="mSave" data-id="' + esc(m.id || '') + '">' + T('save') + '</button></div>';
@@ -2053,6 +2203,7 @@ ACT.mSave = function (el) {
   if (!L.validPhone(phone)) return toast(t('e_phone'), true);
   if (!(fee >= 0)) return toast(t('e_total'), true);
   var d = { businessName: name, ownerName: v('mf-owner').trim(), phone: phone, email: v('mf-email').trim(), store: v('mf-store').trim(), fee: Math.round(fee),
+    upsell: v('mf-ups').trim().slice(0, 600), freeOrders: Math.max(0, Math.round(parseFloat(L.latin(v('mf-free'))) || 0)), bonusFree: Math.max(0, Math.round(parseFloat(L.latin(v('mf-bonus'))) || 0)),
     billingUnit: v('mf-unit'), creditLimit: Math.max(0, Math.round(parseFloat(L.latin(v('mf-limit'))) || 0)), lang: v('mf-lang'), status: v('mf-status'), scripts: { ar: v('mf-sar').trim(), en: v('mf-sen').trim() } };
   var p = id ? wUpd('merchants/' + id, d) : wSet('merchants/' + newId('merchants'), Object.assign(d, { createdAt: Date.now() }));
   p.then(function () { closeModal(); toast(t('saved_ok')); });
@@ -2125,10 +2276,10 @@ function invoiceHTML(inv, m) {
   var rows = inv.items.map(function (i) { return '<tr><td>' + esc(i.customer) + (i.ref ? ' <small>' + esc(i.ref) + '</small>' : '') + '</td><td>' + esc(tr(i.type === 'credit' ? 'inv_creditline' : 'inv_charge')) + '</td><td class="r">' + fm(i.amount) + '</td></tr>'; }).join('');
   var dtf = new Intl.DateTimeFormat(rtl ? 'ar-DZ-u-nu-latn' : 'en-GB', { timeZone: 'Africa/Algiers', day: '2-digit', month: 'long', year: 'numeric' });
   return '<!doctype html><html lang="' + lg + '" dir="' + (rtl ? 'rtl' : 'ltr') + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + esc(inv.number) + '</title><style>' +
-    'body{font-family:Cairo,"Segoe UI",Tahoma,Arial,sans-serif;color:#10231A;margin:0;padding:32px;background:#fff;line-height:1.6}.w{max-width:760px;margin:auto}' +
-    'h1{color:#0B6B3A;margin:0 0 4px;font-size:26px}.top{display:flex;justify-content:space-between;gap:20px;border-bottom:3px solid #0B6B3A;padding-bottom:14px;margin-bottom:20px;flex-wrap:wrap}' +
-    '.n{direction:ltr;unicode-bidi:isolate;display:inline-block}table{width:100%;border-collapse:collapse;margin:18px 0}th,td{padding:9px 10px;border-bottom:1px solid #D5E5DA;text-align:start}th{background:#EAF5EE;font-size:13px}.r{text-align:end}small{color:#4B6355}' +
-    '.tot td{font-weight:700;border-bottom:0}.box{background:#EAF5EE;border-radius:12px;padding:14px 16px}.muted{color:#4B6355;font-size:14px}</style></head><body><div class="w">' +
+    'body{font-family:Cairo,"Segoe UI",Tahoma,Arial,sans-serif;color:#2A2142;margin:0;padding:32px;background:#fff;line-height:1.6}.w{max-width:760px;margin:auto}' +
+    'h1{color:#6B4FBB;margin:0 0 4px;font-size:26px}.top{display:flex;justify-content:space-between;gap:20px;border-bottom:3px solid #6B4FBB;padding-bottom:14px;margin-bottom:20px;flex-wrap:wrap}' +
+    '.n{direction:ltr;unicode-bidi:isolate;display:inline-block}table{width:100%;border-collapse:collapse;margin:18px 0}th,td{padding:9px 10px;border-bottom:1px solid #DCCFF3;text-align:start}th{background:#F3EEFC;font-size:13px}.r{text-align:end}small{color:#675E85}' +
+    '.tot td{font-weight:700;border-bottom:0}.box{background:#F3EEFC;border-radius:12px;padding:14px 16px}.muted{color:#675E85;font-size:14px}</style></head><body><div class="w">' +
     '<div class="top"><div><h1>' + esc(tr('inv_html_title')) + ' <span class="n">' + esc(inv.number) + '</span></h1><div class="muted">AL Amine Confirmation · الأمين للتأكيد<br>WhatsApp <span class="n">0796 81 05 58</span></div></div>' +
     '<div class="muted">' + esc(tr('inv_html_to')) + '<br><b>' + esc(m.businessName || '') + '</b><br>' + esc(tr('inv_html_issued')) + ': ' + esc(dtf.format(new Date(inv.issuedAt))) + '<br>' + esc(tr('inv_html_due')) + ': ' + esc(dtf.format(new Date(inv.dueAt))) + '</div></div>' +
     '<table><thead><tr><th>' + esc(tr('col_customer')) + '</th><th></th><th class="r">' + esc(tr('inv_html_fee')) + '</th></tr></thead><tbody>' + rows +
@@ -2204,7 +2355,8 @@ ACT.cfgSave = function () {
   var days = [0, 1, 2, 3, 4, 5, 6].filter(function (d) { return document.getElementById('cf-d' + d).checked; });
   var n = function (id) { return Math.max(0, Math.round(parseFloat(L.latin(v(id))) || 0)); };
   var c = { open: v('cf-open') || '08:00', close: v('cf-close') || '17:00', days: days, returnDays: n('cf-return'), disputeDays: n('cf-dispute'), dueDays: n('cf-due'), suspendDays: n('cf-suspend'),
-    gap1: Math.max(1, n('cf-gap1')), gap2: Math.max(1, n('cf-gap2')), maxAttempts: 3, defaultFee: n('cf-fee'), retentionMonths: Math.max(1, n('cf-ret')), wa: L.latin(v('cf-wa')).replace(/\D/g, '') || L.DEFAULT_CFG.wa,
+    gap1: Math.max(1, n('cf-gap1')), gap2: Math.max(1, n('cf-gap2')), maxAttempts: 3, defaultFee: n('cf-fee'), retentionMonths: Math.max(1, n('cf-ret')), capacity: Math.max(1, n('cf-cap')), slaMin: Math.max(5, n('cf-sla')), trialOrders: n('cf-trial'), referralBonus: n('cf-refb'),
+    testimonials: v('cf-tst').split('\n').map(function (l) { var p = l.split('|').map(function (x) { return x.trim(); }); return { name: p[0] || '', store: p[1] || '', text: p.slice(2).join(' | ') }; }).filter(function (x) { return x.name && x.text; }).slice(0, 6), wa: L.latin(v('cf-wa')).replace(/\D/g, '') || L.DEFAULT_CFG.wa,
     payInfo: v('cf-pay').trim().slice(0, 600), blacklist: v('cf-bl').split(/[\s,;]+/).map(function (x) { return L.normPhone(x); }).filter(function (x) { return L.validPhone(x); }).slice(0, 2000) };
   if (L.DEFAULT_CFG.days && !days.length) return toast(t('s_days'), true);
   wSet('config/settings', c).then(function () { toast(t('s_saved')); });
@@ -2378,8 +2530,9 @@ function httpDb() {
 }
 
 /* ---- login ---- */
+function isMerchantPortal() { return /^\/merchant/.test(location.pathname); }
 function loginHTML() {
-  return '<div class="card" style="max-width:420px;margin:40px auto"><h1 style="margin-bottom:4px">' + T('login_h') + '</h1><p class="muted small" style="margin-bottom:14px">' + T('login_sub') + '</p>' +
+  return '<div class="card" style="max-width:420px;margin:40px auto"><h1 style="margin-bottom:4px">' + T(isMerchantPortal() ? 'login_h_m' : 'login_h') + '</h1><p class="muted small" style="margin-bottom:14px">' + T(isMerchantPortal() ? 'login_sub_m' : 'login_sub') + '</p>' +
     '<form id="loginform" autocomplete="on"><div class="field"><label for="lg-email">' + T('login_email') + '</label><input id="lg-email" name="email" type="text" class="ltrin" autocomplete="username" autocapitalize="none" spellcheck="false" required></div>' +
     '<div class="field"><label for="lg-pw">' + T('login_pw') + '</label><input id="lg-pw" name="password" type="password" class="ltrin" autocomplete="current-password" required></div>' +
     (S.serverDown ? '<div class="note" style="margin-bottom:10px" role="alert"><b>' + T('srv_down_h') + '</b><br>' + T('srv_down_p') + ' <a href="/api/health" target="_blank" rel="noopener">/api/health</a></div>' : '') + '<p id="lg-err" class="small" style="color:var(--red,#B42318);min-height:1.4em" role="alert"></p><button class="btn" type="submit" style="width:100%">' + T('login_btn') + '</button></form></div>';
@@ -2392,7 +2545,7 @@ document.addEventListener('submit', function (ev) {
   if (ev.target.id !== 'loginform') return;
   ev.preventDefault();
   var btn = ev.target.querySelector('button'); btn.disabled = true;
-  apiCall('POST', '/api/login', { email: v('lg-email'), password: v('lg-pw') }).then(function (me) {
+  apiCall('POST', '/api/login', { email: v('lg-email'), password: v('lg-pw'), portal: isMerchantPortal() ? 'merchant' : 'team' }).then(function (me) {
     S.loginMode = false; S.serverDown = false; enterServer(me);
   }, function (e) {
     btn.disabled = false; var el = document.getElementById('lg-err'); if (el) el.textContent = t(e.status === 429 ? 'login_many' : 'login_err');
@@ -2446,6 +2599,7 @@ function startServer() {
   }).then(function (res) {
     if (res === null) return unreachable();
     if (res === 'login') return showLogin();
+    if (isMerchantPortal() !== (res.role === 'merchant')) return showLogin();
     enterServer(res);
   }, function () { unreachable(); });
 }
@@ -2600,7 +2754,7 @@ function teamAgg(from) {
       if (c.outcome === 'confirmed') { s.confirmed++; dd.c++; } else if (c.outcome === 'noanswer') s.noanswer++; else if (c.outcome === 'canceled') s.canceled++; else s.other++;
       s.recent.push({ t: c.t, o: o, out: c.outcome });
     });
-    if (lastConfirmBy && lastConfirmT >= from) { var s2 = get(lastConfirmBy); if (o.dstat === 'delivered') s2.delivered++; else if (o.dstat === 'returned') s2.returned++; }
+    if (lastConfirmBy && lastConfirmT >= from) { var s2 = get(lastConfirmBy); if (o.dstat === 'delivered') s2.delivered++; else if (o.dstat === 'returned') s2.returned++; if (o.upsold && o.conf === 'confirmed') s2.upsold = (s2.upsold || 0) + 1; }
     if (o.assignedTo && L.OPEN_CONF.indexOf(o.conf) >= 0) { var s3 = get(o.assignedTo); s3.open++; if ((o.nextCall || 0) <= now && (S.merchants[o.merchantId] || {}).status === 'active') s3.due++; }
   });
   Object.keys(a).forEach(function (u) { a[u].recent.sort(function (x, y) { return y.t - x.t; }); });
@@ -2621,7 +2775,7 @@ function confDash(uid) {
   var h = head + '<div class="kpis">' +
     kpiCard(t('tm_calls'), N(s.calls)) + kpiCard(t('tm_confirmed'), N(s.confirmed), 'good') + kpiCard(t('tm_rate'), pct(tmRate(s)), 'good', t('tm_rate_n')) +
     kpiCard(t('tm_noanswer'), N(s.noanswer)) + kpiCard(t('tm_canceled'), N(s.canceled)) + kpiCard(t('tm_other'), N(s.other)) +
-    kpiCard(t('tm_open'), N(s.open)) + kpiCard(t('tm_due'), N(s.due), s.due ? 'bad' : '') +
+    kpiCard(t('q_upsold_k'), N(s.upsold || 0)) + kpiCard(t('tm_open'), N(s.open)) + kpiCard(t('tm_due'), N(s.due), s.due ? 'bad' : '') +
     kpiCard(t('tm_quality'), q == null ? '-' : pct(q), q != null && q < 0.6 ? 'bad' : 'good', t('tm_quality_n')) + '</div>' +
     '<div class="grid2"><div class="card"><h2>' + T('tm_perday') + '</h2>' + barChart(days, t('tm_calls')) + '</div><div class="card"><h2>' + T('tm_mix') + '</h2>' + (mix.length ? hbars(mix) : '<p class="muted">' + T('tm_none') + '</p>') + '</div></div>';
   var rec = s.recent.slice(0, 15);
@@ -2646,10 +2800,102 @@ VIEWS.team = function () {
   }).join('');
   var tq = tmQuality(tot);
   rows += '<tr><td><b>' + T('tm_total') + '</b></td><td class="r">' + N(tot.calls) + '</td><td class="r">' + N(tot.confirmed) + '</td><td class="r">' + pct(tmRate(tot)) + '</td><td class="r">' + N(tot.noanswer) + '</td><td class="r">' + N(tot.canceled) + '</td><td class="r">' + (tq == null ? '-' : pct(tq)) + '</td><td class="r">' + N(tot.open) + '</td><td class="r">' + N(tot.due) + '</td><td></td></tr>';
-  return head + '<div class="tbl-wrap"><table><thead><tr><th>' + T('tm_col_who') + '</th><th class="r">' + T('tm_calls') + '</th><th class="r">' + T('tm_confirmed') + '</th><th class="r">' + T('tm_rate') + '</th><th class="r">' + T('tm_noanswer') + '</th><th class="r">' + T('tm_canceled') + '</th><th class="r">' + T('tm_quality') + '</th><th class="r">' + T('tm_open_o') + '</th><th class="r">' + T('tm_due') + '</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+  return head + slaCard() + '<div class="tbl-wrap"><table><thead><tr><th>' + T('tm_col_who') + '</th><th class="r">' + T('tm_calls') + '</th><th class="r">' + T('tm_confirmed') + '</th><th class="r">' + T('tm_rate') + '</th><th class="r">' + T('tm_noanswer') + '</th><th class="r">' + T('tm_canceled') + '</th><th class="r">' + T('tm_quality') + '</th><th class="r">' + T('tm_open_o') + '</th><th class="r">' + T('tm_due') + '</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>';
 };
 ACT.tmOpen = function (el) { ui.tuid = el.getAttribute('data-id'); renderView(false); window.scrollTo(0, 0); };
 ACT.tmBack = function () { ui.tuid = null; renderView(false); };
+
+/* ===== channels, weekly report, backups, SLA, upsell, referrals ===== */
+function loadChannels(id) {
+  if (!S.channels) S.channels = {};
+  if (S._chLoading === id) return; S._chLoading = id;
+  apiCall('GET', '/api/channels?mid=' + encodeURIComponent(id)).then(function (c) { S.channels[id] = c; S._chLoading = null; if (ui.mview === id) renderView(false); },
+    function () { S.channels[id] = { error: true }; S._chLoading = null; });
+}
+function copyRow(label, url, hint) {
+  return '<div class="field wide"><label>' + T(label) + '</label><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input class="ltrin" readonly style="flex:1;min-width:200px" value="' + esc(url) + '" aria-label="' + esc(t(label)) + '">' +
+    '<button class="btn line sm" type="button" data-act="copyText" data-text="' + esc(url) + '">' + T('copy') + '</button></div>' + (hint ? '<span class="small muted">' + T(hint) + '</span>' : '') + '</div>';
+}
+function channelsCard(id) {
+  if (!S.server || S.role === 'staff') return '';
+  var c = (S.channels || {})[id];
+  if (!c) { loadChannels(id); return '<div class="card"><h2>' + T('ch_h') + '</h2><p class="muted small">…</p></div>'; }
+  if (c.error) return '';
+  var o = location.origin, m = S.merchants[id] || {};
+  return '<div class="card"><h2>' + T('ch_h') + '</h2><p class="muted small" style="margin-bottom:10px">' + T('ch_p') + '</p><div class="form-grid">' +
+    copyRow('ch_form', o + c.form, 'ch_form_h') + copyRow('ch_hook', o + c.webhook, 'ch_hook_h') +
+    (c.refCode ? copyRow('ch_ref', o + '/?ref=' + c.refCode, 'ch_ref_h') : '') + '</div></div>';
+}
+function trialNote(m) {
+  var n = (+m.freeOrders || 0) + (+m.bonusFree || 0); if (n <= 0) return '';
+  var used = Object.keys(L.freeIds(m, ordersOf(m.id))).length;
+  return '<div class="note">' + T('free_note', { u: used, n: n }) + '</div>';
+}
+function weeklyCard(id) {
+  var w = L.weekReport(ordersOf(id), Date.now()), c = w.cur, p = w.prev;
+  var G = 'display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:8px;padding:8px 4px;border-bottom:1px solid var(--soft);align-items:center';
+  function row(label, a, b, isPct) {
+    var d = isPct ? Math.round((a - b) * 100) : a - b, s = d > 0 ? '▲ +' : d < 0 ? '▼ ' : '= ';
+    return '<div style="' + G + '"><span>' + T(label) + '</span><b class="num">' + (isPct ? pct(a) : a) + '</b><span class="num muted">' + (isPct ? pct(b) : b) + '</span><span class="num" dir="ltr" style="text-align:end">' + s + d + (isPct ? '%' : '') + '</span></div>';
+  }
+  var reasons = w.reasons.length ? '<p class="small" style="margin-top:10px"><b>' + T('wk_reasons') + ':</b> ' + w.reasons.map(function (r) { return esc(t('cr_' + r.k)) + ' (' + r.n + ')'; }).join(' · ') + '</p>' : '';
+  return '<div class="card"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><h2>' + T('wk_h') + '</h2><button class="btn line sm" type="button" data-act="printPage">' + T('wk_print') + '</button></div>' +
+    '<div style="' + G + ';font-size:.8rem;color:var(--muted)"><span></span><span>' + T('wk_this') + '</span><span>' + T('wk_prev') + '</span><span style="text-align:end">' + T('wk_delta') + '</span></div>' +
+    row('k_received', c.received, p.received) + row('k_confirmed', c.confirmed, p.confirmed) + row('k_confrate', c.confRate, p.confRate, true) +
+    row('k_delivered', c.delivered, p.delivered) + row('k_returned', c.returned, p.returned) + reasons + '</div>';
+}
+ACT.printPage = function () { window.print(); };
+ACT.mExport = function (el) { downloadFile('orders-' + L.dayKey(Date.now()) + '.csv', ordersCSV(ordersOf(el.getAttribute('data-id')))); };
+function referralNote(m) {
+  if (S.role === 'merchant') return '';
+  var by = m.refBy && S.merchants[m.refBy], kids = vals(S.merchants).filter(function (x) { return x.refBy === m.id; }), h = '';
+  if (m.source === 'signup') h += '<span class="bdg info">' + T('ref_signup') + '</span> ';
+  if (by) h += '<span class="small muted">' + T('ref_by', { n: by.businessName }) + '</span> ';
+  if (kids.length) {
+    var del = 0; kids.forEach(function (k) { del += ordersOf(k.id).filter(function (o) { return o.dstat === 'delivered' && o.verified; }).length; });
+    h += '<div class="note" style="margin-top:8px">' + T('ref_kids', { k: kids.length, d: del, b: S.cfg.referralBonus }) + (S.isOwner ? ' <button class="btn line sm" type="button" data-act="refGrant" data-id="' + esc(m.id) + '">' + T('ref_grant', { b: S.cfg.referralBonus }) + '</button>' : '') + '</div>';
+  }
+  return h ? '<div style="margin:6px 0">' + h + '</div>' : '';
+}
+ACT.refGrant = function (el) {
+  if (!S.isOwner) return toast(t('need_owner'), true);
+  var m = S.merchants[el.getAttribute('data-id')]; if (!m) return;
+  wUpd('merchants/' + m.id, { bonusFree: (+m.bonusFree || 0) + (+S.cfg.referralBonus || 0) }).then(function () { toast(t('saved_ok')); renderView(false); });
+};
+function slaCard() {
+  var now = Date.now(), list = vals(S.orders).filter(function (o) { return o.createdAt >= now - 7 * L.DAY; }), s = L.slaStats(list, now, S.cfg.slaMin);
+  return '<div class="card"><h2>' + T('sla_h') + '</h2><p class="muted small" style="margin-bottom:10px">' + T('sla_p', { m: S.cfg.slaMin }) + '</p><div class="kpis">' +
+    kpiCard(t('sla_avg'), s.n ? s.avg + ' ' + t('sla_min') : '-') + kpiCard(t('sla_pct'), s.n ? pct(s.pct) : '-', s.n && s.pct < 0.8 ? 'bad' : 'good') + kpiCard(t('sla_wait'), N(s.waiting), s.waiting ? 'bad' : '') + '</div></div>';
+}
+/* ---- backups (owner, server mode) ---- */
+function backupCard() {
+  if (!S.server || !S.isOwner) return '';
+  if (!S.backups) { S.backups = []; apiCall('GET', '/api/backup?list=1').then(function (l) { S.backups = l; if (ui.tab === 'settings') renderView(false); }, function () {}); }
+  var rows = S.backups.map(function (b) {
+    return '<li style="display:flex;justify-content:space-between;gap:8px;align-items:center;padding:5px 0"><span class="num">' + esc(b.day) + ' · ' + b.n + ' ' + T('bk_docs') + ' · ' + Math.round(b.bytes / 1024) + ' KB</span>' +
+      '<button class="btn line sm" type="button" data-act="bkRestore" data-day="' + esc(b.day) + '">' + T('bk_restore') + '</button></li>';
+  }).join('');
+  return '<div class="card"><h2>' + T('bk_h') + '</h2><p class="muted small" style="margin-bottom:10px">' + T('bk_p') + '</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">' +
+    '<button class="btn" type="button" data-act="bkDownload">' + T('bk_download') + '</button><button class="btn line" type="button" data-act="bkRun">' + T('bk_run') + '</button></div>' +
+    '<p class="small muted">' + T('bk_secret') + '</p>' + (rows ? '<ul>' + rows + '</ul>' : '<p class="muted small">' + T('bk_none') + '</p>') + '</div>';
+}
+ACT.bkDownload = function () {
+  var cols = ['merchants', 'orders', 'invoices', 'payments', 'disputes', 'config', 'secrets', 'users'], out = { v: 1, t: Date.now() };
+  toast(t('bk_working'));
+  function page(ci, after) {
+    if (ci >= cols.length) { downloadFile('amine-backup-' + L.dayKey(Date.now()) + '.json', JSON.stringify(out)); return; }
+    apiCall('GET', '/api/backup?col=' + cols[ci] + (after ? '&after=' + encodeURIComponent(after) : '')).then(function (r) {
+      out[cols[ci]] = (out[cols[ci]] || []).concat(r.docs); if (r.next) page(ci, r.next); else page(ci + 1, '');
+    }, function () { toast(t('bk_fail'), true); });
+  }
+  page(0, '');
+};
+ACT.bkRun = function () { apiCall('POST', '/api/backup/run').then(function () { S.backups = null; toast(t('saved_ok')); renderView(false); }, function () { toast(t('bk_fail'), true); }); };
+ACT.bkRestore = function (el) {
+  var day = el.getAttribute('data-day');
+  if (!window.confirm(t('bk_confirm', { d: day }))) return;
+  apiCall('POST', '/api/backup/restore', { day: day }).then(function () { toast(t('bk_restored')); setTimeout(function () { location.reload(); }, 1200); }, function () { toast(t('bk_fail'), true); });
+};
 
 boot();
 })();

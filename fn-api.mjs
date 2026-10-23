@@ -7,4 +7,4 @@ export default async (req, context) => {
   const r = await core.handle({ method: req.method, path: url.pathname, query: url.searchParams, headers, body, ip: (context && context.ip) || headers['x-nf-client-connection-ip'] || 'x' });
   return new Response(r.body, { status: r.status, headers: r.headers });
 };
-export const config = { path: ['/api/*', '/webhooks/*', '/c/*'] };
+export const config = { path: ['/api/*', '/webhooks/*', '/c/*', '/f/*'] };

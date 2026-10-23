@@ -8,6 +8,11 @@
   external_node_modules = ["pg"]
 
 [[redirects]]
+  from = "/merchant"
+  to = "/app.html"
+  status = 200
+
+[[redirects]]
   from = "/app"
   to = "/app.html"
   status = 200
@@ -29,6 +34,11 @@
 
 [[headers]]
   for = "/app*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
+[[headers]]
+  for = "/merchant*"
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
 
