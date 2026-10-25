@@ -42,6 +42,13 @@ function ready() {
       'CREATE INDEX IF NOT EXISTS attempts_ip ON attempts(ip, t)',
       "INSERT INTO meta(k,v) VALUES('rev',1) ON CONFLICT DO NOTHING",
       'ALTER TABLE users ADD COLUMN IF NOT EXISTS must_change BOOLEAN DEFAULT FALSE',
+      "CREATE INDEX IF NOT EXISTS docs_orders_phone ON docs((data->>'phone')) WHERE col='orders'",
+      "CREATE INDEX IF NOT EXISTS docs_orders_mid_created ON docs(mid, ((data->>'createdAt')::bigint)) WHERE col='orders'",
+      "CREATE INDEX IF NOT EXISTS docs_orders_ref ON docs((data->>'ref')) WHERE col='orders'",
+      "CREATE INDEX IF NOT EXISTS docs_orders_track ON docs((data->>'tracking')) WHERE col='orders' AND COALESCE(data->>'tracking','')<>''",
+      "CREATE INDEX IF NOT EXISTS docs_orders_conf ON docs((data->>'conf'), rev) WHERE col='orders'",
+      "CREATE INDEX IF NOT EXISTS docs_orders_cust ON docs((lower(data->>'customer')) text_pattern_ops) WHERE col='orders'",
+      "CREATE INDEX IF NOT EXISTS docs_orders_unbilled ON docs(mid) WHERE col='orders' AND data->>'dstat'='delivered' AND COALESCE(data->>'invoiceId','')=''",
       'CREATE TABLE IF NOT EXISTS backups(day TEXT PRIMARY KEY, t BIGINT NOT NULL, n INT NOT NULL, data BYTEA NOT NULL)',
     ];
     for (const s of stmts) await db.q(s);
@@ -113,10 +120,12 @@ async function scopeRev(u) {
   const a = await Q('SELECT COALESCE(MAX(rev),0) AS r FROM docs'), c = await Q('SELECT COALESCE(MAX(rev),0) AS r FROM tombs');
   return Math.max(num(a[0].r), num(c[0].r));
 }
-const WINDOW_DAYS = () => +process.env.WINDOW_DAYS || 30;
+const STATS_CACHE = {};
+const WINDOW_DAYS = (u) => +process.env.WINDOW_DAYS || (u && u.role === 'merchant' ? 14 : u && u.role === 'staff' ? 2 : 3);
 const PAGE = () => +process.env.PAGE_SIZE || 1500;
 /* Working set loaded on a first sync: everything except old, finished orders. Orders still open, in delivery, or delivered but not invoiced are always included. */
-const WINDOW_SQL = "(col<>'orders' OR (data->>'createdAt')::bigint > $CUT OR COALESCE(data->>'invoiceId','')='' AND (data->>'dstat' IN ('shipped','delivered') OR data->>'conf' IN ('new','calling','noanswer','postponed')))";
+const WINDOW_SQL = "(col<>'orders' OR (data->>'createdAt')::bigint > $CUT OR COALESCE(data->>'invoiceId','')='' AND (data->>'dstat' IN ('shipped','delivered') OR data->>'conf' IN ('new','calling','noanswer','postponed')) OR (data->>'dstat'='returned' AND COALESCE(data->>'invoiceId','')<>'' AND COALESCE(data->>'creditedIn','')='') OR (data->>'conf'='confirmed' AND COALESCE(data->>'dstat','none') IN ('none','') AND (data->>'createdAt')::bigint > $CUT - 3283200000))";
+const WINDOW_SQL_STAFF = "(col<>'orders' OR (data->>'createdAt')::bigint > $CUT OR data->>'conf' IN ('new','calling','noanswer','postponed') OR data->>'dstat' IN ('shipped','ready') OR (data->>'dstat'='delivered' AND COALESCE(data->>'verified','false')<>'true' AND COALESCE(data->>'invoiceId','')='') OR (data->>'conf'='confirmed' AND COALESCE(data->>'dstat','none') IN ('none','') AND (data->>'createdAt')::bigint > $CUT - 3283200000))";
 async function syncPage(u, cols, since, cursor, limit) {
   const cur = await scopeRev(u), own = u.role === 'merchant';
   const out = { rev: cur, cols: {}, del: {} };
@@ -125,7 +134,7 @@ async function syncPage(u, cols, since, cursor, limit) {
   if (since && !cursor && since >= cur) return Object.assign(out, { same: true });
   const params = [dataCols, cursor || Math.max(0, since - 50), limit + 1]; let where = 'col = ANY($1::text[]) AND rev > $2';
   if (own) { params.push(u.mid); where += " AND (mid=$4 OR col='config')"; }
-  if (!since) { params.push(Date.now() - WINDOW_DAYS() * 864e5); where += ' AND ' + WINDOW_SQL.replace('$CUT', '$' + params.length); }
+  if (!since) { params.push(Date.now() - WINDOW_DAYS(u) * 864e5); where += ' AND ' + (u.role === 'staff' ? WINDOW_SQL_STAFF : WINDOW_SQL).split('$CUT').join('$' + params.length); }
   const rows = await Q('SELECT col,id,rev,data FROM docs WHERE ' + where + ' ORDER BY rev LIMIT $3', params);
   const more = rows.length > limit; if (more) rows.pop();
   dataCols.forEach(c => { out.cols[c] = []; });
@@ -155,11 +164,59 @@ async function listFor(u, col) {
 function clean(o) { const s = JSON.stringify(o); if (s.length > 60000) throw httpErr(413, 'too_large'); return JSON.parse(s); }
 
 async function recentOrders() { return (await Q("SELECT id,data FROM docs WHERE col='orders' AND (data->>'createdAt')::bigint > $1", [Date.now() - 90 * 864e5])).map(r => Object.assign({ id: r.id }, r.data)); }
+async function ordersByPhone(phone) { return (await Q("SELECT id,data FROM docs WHERE col='orders' AND data->>'phone'=$1 ORDER BY (data->>'createdAt')::bigint DESC LIMIT 200", [phone])).map(r => Object.assign({ id: r.id }, r.data)); }
 async function buildOrder(f, mid, source, by, poolList) {
   const now = Date.now(), cfg = await cfgOf();
   const o = L.newOrder(f, mid, now, cfg, by, source);
-  o.flags = L.computeFlags(o, poolList || await recentOrders(), now);
+  const pool = poolList || await ordersByPhone(o.phone);
+  o.flags = L.computeFlags(o, pool, now);
   return o;
+}
+
+/* Server-side statement: works from the database, so it does not depend on what a browser has loaded. Invoices are cut at 500 lines so each stays small. */
+const INV_CHUNK = 500;
+async function statementFor(mid, now) {
+  const m = await getDoc('merchants', mid); if (!m) throw httpErr(404, 'not_found');
+  m.id = mid; const cfg = await cfgOf();
+  const rowsO = r => r.map(x => Object.assign({ id: x.id, merchantId: mid }, x.data));
+  const cand = rowsO(await Q("SELECT id,data FROM docs WHERE col='orders' AND mid=$1 AND ((data->>'dstat'='delivered' AND COALESCE(data->>'invoiceId','')='') OR (data->>'dstat'='returned' AND COALESCE(data->>'invoiceId','')<>'' AND COALESCE(data->>'creditedIn','')=''))", [mid]));
+  const nfree = (+m.freeOrders || 0) + (+m.bonusFree || 0);
+  const firstN = nfree > 0 ? rowsO(await Q("SELECT id,data FROM docs WHERE col='orders' AND mid=$1 AND data->>'dstat'='delivered' AND data->>'verified'='true' AND (data->>'deliveredAt') IS NOT NULL ORDER BY (data->>'deliveredAt')::bigint LIMIT $2", [mid, nfree])) : [];
+  const seen = new Set(cand.map(o => o.id)); firstN.forEach(o => { if (!seen.has(o.id)) cand.push(o); });
+  const invs = (await Q("SELECT id,data FROM docs WHERE col='invoices' AND mid=$1", [mid])).map(r => Object.assign({ id: r.id }, r.data));
+  const creditInvIds = [...new Set(cand.filter(o => o.invoiceId && o.dstat === 'returned' && !o.creditedIn).map(o => o.invoiceId))];
+  const allInvs = Array.from(new Map(invs.concat(
+    (await Q("SELECT id,data FROM docs WHERE col='invoices' AND id = ANY($1::text[])", [creditInvIds])).map(r => Object.assign({ id: r.id }, r.data))).map(i => [i.id, i])).values());
+  const ym = L.dayKey(now).slice(2, 4) + L.dayKey(now).slice(5, 7);
+  const sameCount = (await Q("SELECT COUNT(*)::int AS n FROM docs WHERE col='invoices' AND data->>'number' LIKE $1", ['AMC-' + ym + '%']))[0].n;
+  const disputes = (await Q("SELECT data FROM docs WHERE col='disputes' AND mid=$1 AND data->>'status'='open'", [mid])).map(r => r.data);
+  const st = L.buildStatement(m, cand, allInvs.map(i => Object.assign({ items: [] }, i)), disputes, cfg, now, 'system');
+  if (!st) return null;
+  const items = st.inv.items, parts = [];
+  for (let i = 0; i < items.length; i += INV_CHUNK) parts.push(items.slice(i, i + INV_CHUNK));
+  const lineIds = [], creditIds = [];
+  const res = parts.map((its, k) => {
+    let tot = 0, ch = 0, cr = 0; its.forEach(x => { tot += x.amount; if (x.amount > 0) ch += x.amount; else cr += x.amount; });
+    const inv = Object.assign({}, st.inv, { items: its, total: tot, charges: ch, credits: cr, number: 'AMC-' + ym + '-' + ('00' + (sameCount + k + 1)).slice(-3) });
+    its.forEach(x => (x.type === 'credit' ? creditIds : lineIds).push([x.orderId, k]));
+    return inv;
+  });
+  return { invoices: res, lineIds, creditIds, total: res.reduce((a, b) => a + b.total, 0), count: items.length };
+}
+async function issueStatement(mid, by) {
+  const now = Date.now(), st = await statementFor(mid, now); if (!st) return null;
+  const ids = st.invoices.map(() => 'i' + crypto.randomBytes(8).toString('hex'));
+  for (let k = 0; k < st.invoices.length; k++) await putDoc('invoices', ids[k], Object.assign({}, st.invoices[k], { by, merchantId: mid }));
+  const mark = async (pairs, field, type) => {
+    for (let k = 0; k < st.invoices.length; k++) {
+      const oids = pairs.filter(p => p[1] === k).map(p => p[0]); if (!oids.length) continue;
+      const ev = JSON.stringify([{ t: now, by, type, a: st.invoices[k].number }]);
+      for (let i = 0; i < oids.length; i += 1000)
+        await Q("UPDATE docs SET data = jsonb_set(data || jsonb_build_object($2::text, $3::text), '{events}', COALESCE(data->'events','[]'::jsonb) || $4::jsonb), rev = nextval('rev_seq') WHERE col='orders' AND id = ANY($1::text[])", [oids.slice(i, i + 1000), field, ids[k], ev]);
+    }
+  };
+  await mark(st.lineIds, 'invoiceId', 'invoice'); await mark(st.creditIds, 'creditedIn', 'credit');
+  return { ids, numbers: st.invoices.map(i => i.number), total: st.total, count: st.count };
 }
 async function merchantOrderFromInput(u, inp) {
   const m = await getDoc('merchants', u.mid);
@@ -241,14 +298,15 @@ async function syncSheet(mid) {
   const data = rows.slice(1), map = L.guessMap(rows[0]);
   let start = Number.isInteger(m.sheetRows) ? m.sheetRows : (m.sheetImportExisting ? 0 : data.length);
   if (start > data.length) start = 0;
-  const seen = new Set((await Q("SELECT data->>'ref' AS ref FROM docs WHERE col='orders' AND mid=$1", [mid])).map(x => x.ref).filter(Boolean));
-  const pool = await recentOrders(); let added = 0, bad = 0;
+  const refs = data.slice(start).map(r => { const x = L.rowToFields(r, map); return x.f && x.f.ref ? x.f.ref : 'gs-' + sha(r.join('|')).slice(0, 10); });
+  const seen = new Set((await Q("SELECT data->>'ref' AS ref FROM docs WHERE col='orders' AND mid=$1 AND data->>'ref' = ANY($2::text[])", [mid, refs])).map(x => x.ref).filter(Boolean));
+  const pool = []; let added = 0, bad = 0;
   for (let i = start; i < data.length; i++) {
     const x = L.rowToFields(data[i], map);
     if (x.err.length) { bad++; continue; }
     if (!x.f.ref) x.f.ref = 'gs-' + sha(data[i].join('|')).slice(0, 10);
     if (seen.has(x.f.ref)) continue; seen.add(x.f.ref);
-    const o = await buildOrder(x.f, mid, 'sheet', 'sheets', pool); pool.push(o);
+    const o = await buildOrder(x.f, mid, 'sheet', 'sheets', pool);
     await putDoc('orders', 'o' + crypto.randomBytes(8).toString('hex'), o); added++;
   }
   await patchDoc('merchants', mid, { sheetRows: data.length, lastSync: { t: Date.now(), ok: true, added, bad } });
@@ -384,14 +442,14 @@ async function publicAct(token, action) {
 const CONFIRM_PAGE = `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>تأكيد الطلب · Confirm order</title>
 <style>:root{--g:#7C5CC4;--ink:#2A2142;--m:#675E85}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#FAF8FE;font-family:Cairo,system-ui,sans-serif;color:var(--ink);padding:16px}main{background:#fff;border:1px solid #DCCFF3;border-radius:20px;padding:24px;max-width:420px;width:100%;text-align:center}h1{font-size:1.25rem;margin:0 0 4px}p{color:var(--m);margin:6px 0}.box{background:#F3EEFC;border-radius:14px;padding:12px;margin:14px 0}.box b{display:block;font-size:1.05rem;color:var(--ink)}button{display:block;width:100%;min-height:48px;margin-top:10px;border-radius:999px;border:2px solid var(--g);background:#fff;color:var(--g);font:700 1rem inherit;font-family:inherit;cursor:pointer}button.p{background:var(--g);color:#fff}button:disabled{opacity:.5}.lang{position:fixed;top:12px;inset-inline-end:12px}.lang button{width:auto;min-height:36px;padding:0 14px;margin:0}.ok{color:var(--g);font-weight:700;font-size:1.1rem}</style></head>
 <body><div class="lang"><button id="lg" type="button">EN</button></div><main><h1 id="h"></h1><p id="s"></p><div class="box" id="box"></div><div id="act"></div><p id="msg" class="ok"></p></main>
-<script>(function(){var T={ar:{h:'تأكيد طلبك',s:'هل تؤكد هذا الطلب؟',c:'نعم، أؤكد الطلب',x:'إلغاء الطلب',p:'اتصلوا بي',okc:'تم تأكيد طلبك. شكرًا لك!',okx:'تم إلغاء الطلب.',okp:'سنتصل بك قريبًا خلال أوقات العمل.',done:'تمت معالجة هذا الطلب مسبقًا.',nf:'الرابط غير صالح.',tot:'المبلغ عند الاستلام',da:'دج',lg:'EN'},en:{h:'Confirm your order',s:'Do you confirm this order?',c:'Yes, confirm my order',x:'Cancel the order',p:'Call me',okc:'Your order is confirmed. Thank you!',okx:'The order was cancelled.',okp:'We will call you soon during working hours.',done:'This order was already handled.',nf:'This link is not valid.',tot:'Cash to pay on delivery',da:'DA',lg:'AR'}};var L=localStorage.getItem('l')||'ar',tk=location.pathname.split('/').pop(),V=null;function $(i){return document.getElementById(i)}function esc(x){return String(x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+<script>(function(){var T={ar:{h:'تأكيد طلبك',s:'هل تؤكد هذا الطلب؟',c:'نعم، أؤكد الطلب',x:'إلغاء الطلب',p:'اتصلوا بي',okc:'تم تأكيد طلبك. شكرًا لك!',okx:'تم إلغاء الطلب.',okp:'سنتصل بك قريبًا خلال أوقات العمل.',done:'تمت معالجة هذا الطلب مسبقًا.',nf:'الرابط غير صالح.',tot:'المبلغ عند الاستلام',da:'دج',lg:'FR'},fr:{h:'Confirmez votre commande',s:'Confirmez-vous cette commande ?',c:'Oui, je confirme ma commande',x:'Annuler la commande',p:'Appelez-moi',okc:'Votre commande est confirmée. Merci !',okx:'La commande a été annulée.',okp:'Nous vous appellerons bientôt pendant les heures de travail.',done:'Cette commande a déjà été traitée.',nf:'Ce lien n\'est pas valide.',tot:'Montant à payer à la livraison',da:'DA',lg:'EN'},en:{h:'Confirm your order',s:'Do you confirm this order?',c:'Yes, confirm my order',x:'Cancel the order',p:'Call me',okc:'Your order is confirmed. Thank you!',okx:'The order was cancelled.',okp:'We will call you soon during working hours.',done:'This order was already handled.',nf:'This link is not valid.',tot:'Cash to pay on delivery',da:'DA',lg:'AR'}};var L='ar',tk=location.pathname.split('/').pop(),V=null;try{L=localStorage.getItem('l')||'ar'}catch(e){}if(!T[L])L='ar';function $(i){return document.getElementById(i)}function esc(x){return String(x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function api(m,u,b){return fetch(u,{method:m,headers:{'Content-Type':'application/json','X-Requested-With':'amc'},body:b?JSON.stringify(b):undefined}).then(function(r){return r.json().then(function(j){if(!r.ok)throw j;return j})})}
 function draw(){var t=T[L];document.documentElement.lang=L;document.documentElement.dir=L==='ar'?'rtl':'ltr';$('lg').textContent=t.lg;$('h').textContent=t.h;$('s').textContent='';$('act').innerHTML='';$('msg').textContent='';if(!V){$('box').style.display='none';$('msg').textContent=t.nf;return}
 $('box').style.display='';$('box').innerHTML=(V.store?'<p>'+esc(V.store)+'</p>':'')+'<b>'+esc(V.product)+(V.qty>1?' ×'+V.qty:'')+'</b><p>'+t.tot+': <b style="display:inline">'+V.total+' '+t.da+'</b></p>';
 if(V.state==='open'&&!V.callback){$('s').textContent=t.s;$('act').innerHTML='<button class="p" data-a="confirm">'+t.c+'</button><button data-a="call">'+t.p+'</button><button data-a="cancel">'+t.x+'</button>'}
 else $('msg').textContent=V.callback?t.okp:V.state==='confirmed'?t.okc:V.state==='canceled'?t.okx:t.done}
 document.addEventListener('click',function(e){var a=e.target.getAttribute&&e.target.getAttribute('data-a');if(!a)return;[].forEach.call(document.querySelectorAll('button'),function(b){b.disabled=true});api('POST','/api/public/confirm',{token:tk,action:a}).then(function(v){V=v;draw()},function(){V=null;draw()})});
-$('lg').onclick=function(){L=L==='ar'?'en':'ar';try{localStorage.setItem('l',L)}catch(e){}draw()};
+$('lg').onclick=function(){L=L==='ar'?'fr':L==='fr'?'en':'ar';try{localStorage.setItem('l',L)}catch(e){}draw()};
 api('GET','/api/public/order/'+tk).then(function(v){V=v;draw()},function(){V=null;draw()})})();</script></body></html>`;
 
 
@@ -507,20 +565,22 @@ const FORM_PAGE = `<!doctype html><html lang="ar" dir="rtl"><head><meta charset=
 <style>:root{--g:#7C5CC4;--ink:#2A2142;--m:#675E85}*{box-sizing:border-box}body{margin:0;background:#FAF8FE;font-family:Cairo,system-ui,sans-serif;color:var(--ink);padding:16px}main{background:#fff;border:1px solid #DCCFF3;border-radius:20px;padding:22px;max-width:480px;margin:0 auto}h1{font-size:1.25rem;margin:0 0 4px}p{color:var(--m);margin:0 0 14px}label{display:block;font-weight:700;font-size:.88rem;margin:10px 0 4px}input,select,textarea{width:100%;font:inherit;padding:11px 12px;border:1.5px solid #D9CEF0;border-radius:12px;background:#fff}button{width:100%;margin-top:16px;font:inherit;font-weight:800;padding:13px;border:0;border-radius:12px;background:var(--g);color:#fff;cursor:pointer}button:disabled{opacity:.6}.ok{color:var(--g);font-weight:800;text-align:center;padding:20px 0}.err{color:#B42318;font-weight:700;margin-top:10px}.hp{position:absolute;opacity:0;width:0;height:0;min-height:0;border:0;padding:0;margin:0;pointer-events:none}.lang{max-width:480px;margin:0 auto 8px;text-align:end}.lang button{width:auto;margin:0;padding:4px 12px;background:#fff;color:var(--g);border:1px solid var(--g)}</style></head>
 <body><div class="lang"><button id="lg" type="button">EN</button></div><main><h1 id="h"></h1><p id="s"></p><form id="f" novalidate></form><div id="done" class="ok" style="display:none"></div></main>
 <script>(function(){var W=__WILAYAS__,tk=location.pathname.split('/').pop(),L='ar',S='';try{L=localStorage.getItem('l')||'ar'}catch(e){}
-var T={ar:{h:'اطلب الآن',s:'الدفع عند الاستلام. سنتصل بك لتأكيد طلبك.',n:'الاسم الكامل',p:'رقم الهاتف',w:'الولاية',c:'البلدية',a:'العنوان',pr:'المنتج',q:'الكمية',t:'المبلغ (دج)',dt:'التوصيل',home:'إلى المنزل',desk:'إلى المكتب',go:'إرسال الطلب',ok:'تم استلام طلبك. سنتصل بك قريبًا لتأكيده. شكرًا!',bad:'تأكد من الاسم ورقم الهاتف والولاية والمنتج.',sel:'اختر',lg:'EN'},
-en:{h:'Order now',s:'Cash on delivery. We will call you to confirm your order.',n:'Full name',p:'Phone number',w:'Wilaya',c:'Commune',a:'Address',pr:'Product',q:'Quantity',t:'Amount (DA)',dt:'Delivery',home:'To home',desk:'To pickup office',go:'Send order',ok:'Your order was received. We will call you shortly to confirm it. Thank you!',bad:'Please check name, phone, wilaya and product.',sel:'Select',lg:'AR'}};
+var T={ar:{h:'اطلب الآن',s:'الدفع عند الاستلام. سنتصل بك لتأكيد طلبك.',n:'الاسم الكامل',p:'رقم الهاتف',w:'الولاية',c:'البلدية',a:'العنوان',pr:'المنتج',q:'الكمية',t:'المبلغ (دج)',dt:'التوصيل',home:'إلى المنزل',desk:'إلى المكتب',go:'إرسال الطلب',ok:'تم استلام طلبك. سنتصل بك قريبًا لتأكيده. شكرًا!',bad:'تأكد من الاسم ورقم الهاتف والولاية والمنتج.',sel:'اختر',lg:'FR'},
+fr:{h:'Commander maintenant',s:'Paiement à la livraison. Nous vous appellerons pour confirmer votre commande.',n:'Nom complet',p:'Numéro de téléphone',w:'Wilaya',c:'Commune',a:'Adresse',pr:'Produit',q:'Quantité',t:'Montant (DA)',dt:'Livraison',home:'À domicile',desk:'Au bureau de retrait',go:'Envoyer la commande',ok:'Votre commande a bien été reçue. Nous vous appellerons bientôt pour la confirmer. Merci !',bad:'Vérifiez le nom, le téléphone, la wilaya et le produit.',sel:'Choisir',lg:'EN'},
+en:{h:'Order now',s:'Cash on delivery. We will call you to confirm your order.',n:'Full name',p:'Phone number',w:'Wilaya',c:'Commune',a:'Address',pr:'Product',q:'Quantity',t:'Amount (DA)',dt:'Delivery',home:'To home',desk:'To pickup office',go:'Send order',ok:'Your order was received. We will call you shortly to confirm it. Thank you!',bad:'Please check name, phone, wilaya and product.',sel:'Select',lg:'AR'}};if(!T[L])L='ar';
 function e(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function draw(){var t=T[L],v={};[].forEach.call(document.querySelectorAll('#f [name]'),function(x){v[x.name]=x.value});document.documentElement.lang=L;document.documentElement.dir=L==='ar'?'rtl':'ltr';document.getElementById('lg').textContent=t.lg;document.getElementById('h').textContent=(S?S+' · ':'')+t.h;document.getElementById('s').textContent=t.s;
 var o='<option value="">'+t.sel+'</option>'+W.map(function(w){return'<option value="'+w[0]+'">'+w[0]+' - '+e(L==='ar'?w[2]:w[1])+'</option>'}).join('');
-document.getElementById('f').innerHTML='<label>'+t.n+'</label><input name="customer" autocomplete="name"><label>'+t.p+'</label><input name="phone" inputmode="tel" dir="ltr" autocomplete="tel"><label>'+t.w+'</label><select name="wilaya">'+o+'</select><label>'+t.c+'</label><input name="commune"><label>'+t.a+'</label><input name="address"><label>'+t.pr+'</label><input name="product"><label>'+t.q+'</label><input name="qty" type="number" min="1" value="1" dir="ltr"><label>'+t.t+'</label><input name="total" type="number" min="0" dir="ltr"><label>'+t.dt+'</label><select name="dtype"><option value="home">'+t.home+'</option><option value="stopdesk">'+t.desk+'</option></select><input class="hp" name="website" tabindex="-1" autocomplete="off"><button type="submit">'+t.go+'</button><div class="err" id="er"></div>';
+document.getElementById('f').innerHTML='<label>'+t.n+'</label><input name="customer" autocomplete="name"><label>'+t.p+'</label><input name="phone" inputmode="tel" dir="ltr" autocomplete="tel"><label>'+t.w+'</label><select name="wilaya">'+o+'</select><label>'+t.c+'</label><input name="commune"><label>'+t.a+'</label><input name="address"><label>'+t.pr+'</label><input name="product"><label>'+t.q+'</label><input name="qty" type="number" min="1" value="1" dir="ltr"><label>'+t.t+'</label><input name="total" type="number" min="0" dir="ltr"><label>'+t.dt+'</label><select name="dtype"><option value="home">'+t.home+'</option><option value="stopdesk">'+t.desk+'</option></select><input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><button type="submit">'+t.go+'</button><div class="err" id="er" role="alert"></div>';
+[].forEach.call(document.querySelectorAll('#f label'),function(l,i){var c=l.nextElementSibling;if(c){c.id='fld'+i;l.htmlFor=c.id}});
 [].forEach.call(document.querySelectorAll('#f [name]'),function(x){if(v[x.name]!=null)x.value=v[x.name]})}
 document.getElementById('f').addEventListener('submit',function(ev){ev.preventDefault();var b={token:tk};[].forEach.call(ev.target.querySelectorAll('[name]'),function(x){b[x.name]=x.value});ev.target.querySelector('button').disabled=true;
 fetch('/api/public/form',{method:'POST',headers:{'Content-Type':'application/json','X-Requested-With':'amc'},body:JSON.stringify(b)}).then(function(r){if(!r.ok)throw 0;ev.target.style.display='none';var d=document.getElementById('done');d.style.display='';d.textContent=T[L].ok},function(){ev.target.querySelector('button').disabled=false;document.getElementById('er').textContent=T[L].bad})});
-document.getElementById('lg').onclick=function(){L=L==='ar'?'en':'ar';try{localStorage.setItem('l',L)}catch(e){}draw()};
+document.getElementById('lg').onclick=function(){L=L==='ar'?'fr':L==='fr'?'en':'ar';try{localStorage.setItem('l',L)}catch(e){}draw()};
 fetch('/api/public/form/'+tk).then(function(r){return r.json()}).then(function(j){S=j.store||''}).catch(function(){}).then(draw)})();</script></body></html>`.replace('__WILAYAS__', JSON.stringify(L.WILAYAS));
 
 /* ---------- request handler ---------- */
-const J = (status, body, headers) => ({ status, headers: Object.assign({ 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }, headers), body: JSON.stringify(body) });
+const J = (status, body, headers) => ({ status, headers: Object.assign({ 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'X-Robots-Tag': 'noindex, nofollow' }, headers), body: JSON.stringify(body) });
 const readJson = s => { try { return s ? JSON.parse(s) : {}; } catch (e) { throw httpErr(400, 'bad_json'); } };
 /* req: {method, path, query:URLSearchParams, headers (lowercase keys), body:string, ip} */
 async function handle(req) {
@@ -545,8 +605,8 @@ async function route(req) {
   let mm;
   if (m === 'POST' && (mm = p.match(/^\/webhooks\/shopify\/([\w-]+)$/))) return J(200, await handleShopify(mm[1], req.body, req.headers['x-shopify-hmac-sha256']));
   if (m === 'POST' && (mm = p.match(/^\/webhooks\/generic\/([\w.-]+)$/))) return J(200, await handleGeneric(mm[1], req.body));
-  if (m === 'GET' && p.startsWith('/f/')) return { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer' }, body: FORM_PAGE };
-  if (m === 'GET' && p.startsWith('/c/')) return { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer', 'Content-Security-Policy': "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'" }, body: CONFIRM_PAGE };
+  if (m === 'GET' && p.startsWith('/f/')) return { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Frame-Options': 'DENY', 'X-Content-Type-Options': 'nosniff', 'X-Robots-Tag': 'noindex, nofollow', 'Referrer-Policy': 'no-referrer', 'Content-Security-Policy': "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'" }, body: FORM_PAGE };
+  if (m === 'GET' && p.startsWith('/c/')) return { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Frame-Options': 'DENY', 'X-Content-Type-Options': 'nosniff', 'X-Robots-Tag': 'noindex, nofollow', 'Referrer-Policy': 'no-referrer', 'Content-Security-Policy': "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'" }, body: CONFIRM_PAGE };
   if (!p.startsWith('/api/')) throw httpErr(404, 'not_found');
   if (m === 'GET' && (mm = p.match(/^\/api\/public\/order\/([\w.-]+)$/))) return J(200, (await publicOrder(mm[1])).view);
   if (p === '/api/health') { const n = (await Q('SELECT COUNT(*)::int AS n FROM users'))[0].n; return J(200, { ok: true, users: n }); }
@@ -604,13 +664,60 @@ async function route(req) {
     const col = mm[1]; if (!COLS.concat(['secrets']).includes(col)) throw httpErr(404, 'no_col');
     return J(200, { rev: await scopeRev(u), docs: (await listFor(u, col)).slice(0, 2000) });
   }
+  if (p === '/api/billing/statement' && m === 'POST') { // owner: preview or issue a merchant's statement from the database
+    if (u.role !== 'owner') throw httpErr(403, 'forbidden');
+    const b = readJson(req.body), mid = String(b.merchantId || '');
+    if (!ID_RE.test(mid)) throw httpErr(400, 'bad_id');
+    if (b.issue) { const r = await issueStatement(mid, u.id); return J(200, r ? Object.assign({ ok: true }, r) : { ok: true, none: true }); }
+    const st = await statementFor(mid, Date.now());
+    return J(200, st ? { count: st.count, total: st.total, invoices: st.invoices.length, sample: st.invoices[0].items.slice(0, 40) } : { none: true });
+  }
+  if (p === '/api/orders/search' && m === 'GET') { // history search + paging, any age
+    const qs = req.query, own = u.role === 'merchant', params = [], w = ["col='orders'"];
+    const add = (v) => { params.push(v); return '$' + params.length; };
+    if (own) w.push('mid=' + add(u.mid)); else if (qs.get('mid')) w.push('mid=' + add(String(qs.get('mid'))));
+    const q = String(qs.get('q') || '').trim().slice(0, 60);
+    if (q) {
+      const ph = L.normPhone(q);
+      if (ph && /^0\d{8,9}$/.test(ph)) w.push("data->>'phone'=" + add(ph));
+      else { const a = add(q), b = add(q.toLowerCase() + '%'); w.push("(data->>'ref'=" + a + " OR data->>'tracking'=" + a + " OR lower(data->>'customer') LIKE " + b + ')'); }
+    }
+    for (const [k, f] of [['conf', 'conf'], ['dstat', 'dstat']]) if (qs.get(k)) w.push("data->>'" + f + "'=" + add(String(qs.get(k))));
+    const from = +qs.get('from') || 0, to = +qs.get('to') || 0;
+    if (from) w.push("(data->>'createdAt')::bigint>=" + add(from)); if (to) w.push("(data->>'createdAt')::bigint<" + add(to));
+    const off = Math.max(0, parseInt(qs.get('offset') || '0', 10) || 0), lim = Math.min(200, Math.max(1, parseInt(qs.get('limit') || '50', 10) || 50));
+    const rows = await Q('SELECT id,data FROM docs WHERE ' + w.join(' AND ') + " ORDER BY (data->>'createdAt')::bigint DESC LIMIT " + (lim + 1) + ' OFFSET ' + off, params);
+    const more = rows.length > lim; if (more) rows.pop();
+    return J(200, { orders: rows.map(r => ({ id: r.id, data: r.data })), more, next: off + rows.length });
+  }
+  if (p === '/api/stats' && m === 'GET') { // aggregates computed in the database: any range, any volume
+    const own = u.role === 'merchant', mid = own ? u.mid : (req.query.get('mid') || ''), days = Math.min(400, Math.max(1, parseInt(req.query.get('days') || '30', 10) || 30));
+    const key = 'stats|' + mid + '|' + days, hit = STATS_CACHE[key]; if (hit && Date.now() - hit.t < 20000) return J(200, hit.v);
+    const cut = L.dayStart(Date.now()) - (days - 1) * 864e5, params = [cut], mw = mid ? ' AND mid=$2' : ''; if (mid) params.push(mid);
+    const base = "FROM docs WHERE col='orders' AND (data->>'createdAt')::bigint>=$1" + mw;
+    const [byDay, conf, dst, wil, tot] = await Promise.all([
+      Q("SELECT to_char(to_timestamp(((data->>'createdAt')::bigint+3600000)/1000.0) AT TIME ZONE 'UTC','YYYY-MM-DD') AS d, COUNT(*)::int AS n, COUNT(*) FILTER (WHERE data->>'conf'='confirmed')::int AS c, COUNT(*) FILTER (WHERE data->>'dstat'='delivered')::int AS dl " + base + ' GROUP BY 1 ORDER BY 1', params),
+      Q("SELECT data->>'conf' AS k, COUNT(*)::int AS n " + base + ' GROUP BY 1', params),
+      Q("SELECT data->>'dstat' AS k, COUNT(*)::int AS n " + base + ' GROUP BY 1', params),
+      Q("SELECT data->>'wilaya' AS k, COUNT(*)::int AS n " + base + ' GROUP BY 1 ORDER BY 2 DESC LIMIT 10', params),
+      Q("SELECT COUNT(*)::int AS n, COALESCE(SUM((data->>'total')::numeric) FILTER (WHERE data->>'dstat'='delivered'),0)::float AS cod " + base, params)
+    ]);
+    const v = { days, total: tot[0].n, codDelivered: tot[0].cod, perDay: byDay, conf: Object.fromEntries(conf.map(r => [r.k, r.n])), dstat: Object.fromEntries(dst.map(r => [r.k, r.n])), wilayas: wil };
+    STATS_CACHE[key] = { t: Date.now(), v }; return J(200, v);
+  }
   if (p === '/api/all' && m === 'GET') {
     const cols = (req.query.get('cols') || '').split(',').filter(c => COLS.concat(['secrets']).includes(c));
     return J(200, await syncPage(u, cols, Math.max(0, parseInt(req.query.get('since') || '0', 10) || 0), Math.max(0, parseInt(req.query.get('cursor') || '0', 10) || 0), PAGE()));
   }
   if ((mm = p.match(/^\/api\/doc\/(\w+)\/([\w-]+)$/))) {
     const [, col, id] = mm;
-    if (m === 'GET') { const d = (await listFor(u, col)).find(x => x.id === id); return J(200, { data: d ? d.data : null }); }
+    if (m === 'GET') {
+      if (col === 'orders' || col === 'invoices' || col === 'payments' || col === 'disputes') {
+        const r = await Q('SELECT data,mid FROM docs WHERE col=$1 AND id=$2', [col, id]);
+        return J(200, { data: r[0] && (u.role !== 'merchant' || r[0].mid === u.mid) ? r[0].data : null });
+      }
+      const d = (await listFor(u, col)).find(x => x.id === id); return J(200, { data: d ? d.data : null });
+    }
     const op = m === 'PUT' ? 'set' : m === 'PATCH' ? 'update' : m === 'DELETE' ? 'delete' : null; if (!op) throw httpErr(405, 'method');
     if ((req.body || '').length > 80000) throw httpErr(413, 'too_large');
     await write(u, op, col, id, op === 'delete' ? null : readJson(req.body)); return J(200, { ok: true });

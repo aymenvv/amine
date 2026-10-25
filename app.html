@@ -1,4 +1,4 @@
-<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>AL Amine Console</title><meta name="robots" content="noindex,nofollow"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%237C5CC4'/%3E%3Cpath d='M17 33l10 10 20-22' fill='none' stroke='white' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>AL Amine Console</title><meta name="robots" content="noindex,nofollow"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%237C5CC4'/%3E%3Cpath d='M17 33l10 10 20-22' fill='none' stroke='white' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -108,6 +108,10 @@ td.r,th.r{text-align:end}
 .bdg{display:inline-block;font-size:.74rem;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap}
 .bdg.ok{background:var(--mint);color:var(--g900)} .bdg.wait{background:var(--amber-bg);color:var(--amber)}
 .bdg.no{background:var(--red-bg);color:var(--red)} .bdg.info{background:var(--blue-bg);color:var(--blue)}
+.tagbox{display:grid;gap:8px}.tg{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.tgl{font-size:.78rem;font-weight:700;color:var(--muted);min-width:78px}
+.chip{border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:.82rem;cursor:pointer;min-height:36px}
+.chip.on.ok{background:var(--mint);border-color:var(--g700);color:var(--g900)}.chip.on.wait{background:var(--amber-bg);border-color:var(--amber);color:var(--amber)}.chip.on.no{background:var(--red-bg);border-color:var(--red);color:var(--red)}.chip.on.info{background:var(--blue-bg);border-color:var(--blue);color:var(--blue)}
+.chip.on{font-weight:700}.chip:focus-visible{outline:3px solid var(--g500);outline-offset:2px}
 .bdg.mute{background:var(--soft);color:var(--muted)} .bdg.del{background:var(--g700);color:#fff}
 .flags{display:flex;gap:4px;flex-wrap:wrap}
 .empty{text-align:center;padding:42px 18px;display:grid;gap:10px;justify-items:center;color:var(--muted)}
@@ -461,10 +465,17 @@ function computeFlags(o, all, now) {
   if (rets >= 2) flags.push('returner');
   if (cans >= 2) flags.push('cancelhist');
   if (o.dtype !== 'stopdesk' && String(o.address || '').trim().length < 10) flags.push('shortaddr');
+  if ((o.qty | 0) >= 5) flags.push('bulk');
+  var nm = String(o.customer || '').trim();
+  if (nm.length < 3 || /\d/.test(nm) || /(.)\1{3,}/.test(nm) || /^(test|aaa|xxx|asdf|qwerty)/i.test(nm)) flags.push('fakename');
+  if (/^0[567](\d)\1{7}$/.test(String(o.phone || '')) || /0123456|1234567|0000000/.test(String(o.phone || ''))) flags.push('fakephone');
   return flags;
 }
+var TAGS = [{"k": "phone_off", "g": "contact", "sev": "wait"}, {"k": "busy_line", "g": "contact", "sev": "info"}, {"k": "voicemail", "g": "contact", "sev": "info"}, {"k": "third_party", "g": "contact", "sev": "info"}, {"k": "callback_asked", "g": "contact", "sev": "info"}, {"k": "whatsapp_only", "g": "contact", "sev": "info"}, {"k": "foreign_lang", "g": "contact", "sev": "info"}, {"k": "chg_address", "g": "order", "sev": "wait"}, {"k": "addr_incomplete", "g": "order", "sev": "wait"}, {"k": "chg_product", "g": "order", "sev": "wait"}, {"k": "chg_qty", "g": "order", "sev": "wait"}, {"k": "chg_price", "g": "order", "sev": "wait"}, {"k": "out_of_zone", "g": "order", "sev": "no"}, {"k": "wants_stopdesk", "g": "order", "sev": "info"}, {"k": "other_recipient", "g": "order", "sev": "info"}, {"k": "wants_inspect", "g": "order", "sev": "wait"}, {"k": "never_ordered", "g": "customer", "sev": "no"}, {"k": "prank", "g": "customer", "sev": "no"}, {"k": "abusive", "g": "customer", "sev": "no"}, {"k": "undecided", "g": "customer", "sev": "wait"}, {"k": "price_complaint", "g": "customer", "sev": "wait"}, {"k": "wants_card", "g": "customer", "sev": "wait"}, {"k": "delivery_time", "g": "customer", "sev": "wait"}, {"k": "vip", "g": "customer", "sev": "ok"}, {"k": "suspect_fraud", "g": "risk", "sev": "no"}, {"k": "repeat_cancel", "g": "risk", "sev": "no"}, {"k": "test_order", "g": "risk", "sev": "no"}, {"k": "need_supervisor", "g": "ops", "sev": "wait"}, {"k": "ask_merchant", "g": "ops", "sev": "wait"}, {"k": "stock_issue", "g": "ops", "sev": "no"}, {"k": "urgent", "g": "ops", "sev": "wait"}];
+var TAG_INTERNAL = {abusive:1,need_supervisor:1,test_order:1};
+var TAG_W = { never_ordered: 40, prank: 60, abusive: 15, suspect_fraud: 60, repeat_cancel: 30, test_order: 60, out_of_zone: 20, stock_issue: 10, bulk: 15, fakename: 25, fakephone: 40 };
 var RISK_W = { blocked: 100, returner: 50, badphone: 40, dup24: 30, cancelhist: 25, shortaddr: 15 };
-function riskScore(flags) { var n = 0; (flags || []).forEach(function (f) { n += RISK_W[f] || 0; }); return Math.min(100, n); }
+function riskScore(flags) { var n = 0; (flags || []).forEach(function (f) { n += RISK_W[f] || TAG_W[f] || 0; }); return Math.min(100, n); }
 function riskLevel(flags) { var n = riskScore(flags); return n >= 50 ? 'high' : n >= 25 ? 'mid' : n > 0 ? 'low' : 'none'; }
 function deliveryPatch(o, inp, now) {
   var carrier = inp.carrier != null ? inp.carrier : (o.carrier || '');
@@ -772,7 +783,7 @@ root.L = {
   latin: latin, fold: fold, wilayaFrom: wilayaFrom, normPhone: normPhone, validPhone: validPhone, fmtPhone: fmtPhone, maskPhone: maskPhone,
   lt: lt, dayStart: dayStart, dayKey: dayKey, isOpen: isOpen, nextOpen: nextOpen, retryAt: retryAt, fromLocalInput: fromLocalInput, toLocalInput: toLocalInput,
   parseCSV: parseCSV, toCSV: toCSV, guessMap: guessMap, rowToFields: rowToFields, carrierStatus: carrierStatus,
-  newOrder: newOrder, computeFlags: computeFlags, riskScore: riskScore, riskLevel: riskLevel, freeIds: freeIds, confirmerStats: confirmerStats, slaStats: slaStats, weekReport: weekReport, setBlocklist: setBlocklist, deliveryPatch: deliveryPatch,
+  newOrder: newOrder, TAGS: TAGS, TAG_INTERNAL: TAG_INTERNAL, computeFlags: computeFlags, riskScore: riskScore, riskLevel: riskLevel, freeIds: freeIds, confirmerStats: confirmerStats, slaStats: slaStats, weekReport: weekReport, setBlocklist: setBlocklist, deliveryPatch: deliveryPatch,
   kpis: kpis, perDay: perDay, countBy: countBy,
   feeFor: feeFor, openDisputeIds: openDisputeIds, isBillable: isBillable, invSummary: invSummary, merchantBilling: merchantBilling,
   buildStatement: buildStatement, canDispute: canDispute, makeDemo: makeDemo
@@ -1029,6 +1040,45 @@ Object.assign(window.I18N.ar, {
 });
 
 Object.assign(window.I18N.en, {
+  tag_phone_off: "Phone off / unreachable",
+  tag_busy_line: "Line busy",
+  tag_voicemail: "Went to voicemail",
+  tag_third_party: "Someone else answered",
+  tag_callback_asked: "Customer asked for a call later",
+  tag_whatsapp_only: "Prefers WhatsApp",
+  tag_foreign_lang: "Language difficulty",
+  tag_chg_address: "Wants to change address",
+  tag_addr_incomplete: "Address incomplete / unclear",
+  tag_chg_product: "Wants a different product / variant",
+  tag_chg_qty: "Wants a different quantity",
+  tag_chg_price: "Asks for a discount",
+  tag_out_of_zone: "Outside delivery zone",
+  tag_wants_stopdesk: "Prefers pickup office",
+  tag_other_recipient: "Gift / another recipient",
+  tag_wants_inspect: "Wants to inspect before paying",
+  tag_never_ordered: "Says never ordered",
+  tag_prank: "Prank / fake order",
+  tag_abusive: "Abusive customer",
+  tag_undecided: "Undecided",
+  tag_price_complaint: "Says price is too high",
+  tag_wants_card: "Wants to pay another way",
+  tag_delivery_time: "Worried about delivery time",
+  tag_vip: "Repeat / VIP customer",
+  tag_suspect_fraud: "Suspected fraud",
+  tag_repeat_cancel: "Known cancel / refuse pattern",
+  tag_test_order: "Test order",
+  tag_need_supervisor: "Needs supervisor",
+  tag_ask_merchant: "Ask merchant",
+  tag_stock_issue: "Stock / product unavailable",
+  tag_urgent: "Urgent",
+  tg_contact: "Contact",
+  tg_order: "Order details",
+  tg_customer: "Customer",
+  tg_risk: "Risk",
+  tg_ops: "Operations",
+  tag_h: 'Flag the situation', tag_hint: 'Tap every situation that applies. Tags are saved immediately and shown on the order.', f_tag: 'Situation tag', ev_tag: 'Tag {a} {b}', fl_bulk: 'Large quantity', fl_fakename: 'Suspicious name', fl_fakephone: 'Suspicious number',
+  err_generic: 'Something went wrong, please try again', hist_btn: 'Search full history', hist_done: '{n} orders found in history', hist_none: 'Nothing found in history', hist_hint: 'The list shows recent and open orders. Search the full history for older ones (phone, reference, tracking or name start).',
+  b_gen_big: '{n} lines, total {tot} DA, will be issued as {k} invoice(s) of up to 500 lines.',
   ch_h: 'Order channels & referral', ch_p: 'Three ways orders reach us without typing them in by hand. Share the links with the store owner.',
   ch_form: 'Public order form', ch_form_h: 'Put this link in your Facebook / Instagram bio or ads. Customers fill it in and the order arrives here.',
   ch_hook: 'Store webhook (WooCommerce, YouCan, any store)', ch_hook_h: 'Paste into the store: Settings > Webhooks > order created (JSON). Only cash-on-delivery orders are accepted.',
@@ -1047,6 +1097,45 @@ Object.assign(window.I18N.en, {
   q_upsell: 'Upsell offer', q_upsold: 'Customer accepted the extra offer', q_upsold_k: 'Upsells'
 });
 Object.assign(window.I18N.ar, {
+  tag_phone_off: "الهاتف مغلق / خارج التغطية",
+  tag_busy_line: "الخط مشغول",
+  tag_voicemail: "ذهب إلى البريد الصوتي",
+  tag_third_party: "ردّ شخص آخر",
+  tag_callback_asked: "طلب الزبون الاتصال لاحقًا",
+  tag_whatsapp_only: "يفضّل واتساب",
+  tag_foreign_lang: "صعوبة في اللغة",
+  tag_chg_address: "يريد تغيير العنوان",
+  tag_addr_incomplete: "العنوان ناقص / غير واضح",
+  tag_chg_product: "يريد منتجًا / نوعًا آخر",
+  tag_chg_qty: "يريد كمية أخرى",
+  tag_chg_price: "يطلب تخفيضًا",
+  tag_out_of_zone: "خارج منطقة التوصيل",
+  tag_wants_stopdesk: "يفضّل مكتب الاستلام",
+  tag_other_recipient: "هدية / مستلم آخر",
+  tag_wants_inspect: "يريد المعاينة قبل الدفع",
+  tag_never_ordered: "يقول إنه لم يطلب",
+  tag_prank: "مزحة / طلب وهمي",
+  tag_abusive: "زبون مسيء",
+  tag_undecided: "متردد",
+  tag_price_complaint: "يقول السعر مرتفع",
+  tag_wants_card: "يريد الدفع بطريقة أخرى",
+  tag_delivery_time: "قلق من مدة التوصيل",
+  tag_vip: "زبون دائم / مميز",
+  tag_suspect_fraud: "اشتباه احتيال",
+  tag_repeat_cancel: "نمط إلغاء / رفض معروف",
+  tag_test_order: "طلب تجريبي",
+  tag_need_supervisor: "يحتاج مشرفًا",
+  tag_ask_merchant: "اسأل التاجر",
+  tag_stock_issue: "المخزون / المنتج غير متوفر",
+  tag_urgent: "عاجل",
+  tg_contact: "التواصل",
+  tg_order: "تفاصيل الطلب",
+  tg_customer: "الزبون",
+  tg_risk: "المخاطر",
+  tg_ops: "العمليات",
+  tag_h: 'حدّد حالة الطلب', tag_hint: 'اضغط على كل حالة تنطبق. تُحفظ الوسوم فورًا وتظهر على الطلب.', f_tag: 'وسم الحالة', ev_tag: 'وسم {a} {b}', fl_bulk: 'كمية كبيرة', fl_fakename: 'اسم مشبوه', fl_fakephone: 'رقم مشبوه',
+  err_generic: 'حدث خطأ، حاول مرة أخرى', hist_btn: 'بحث في كل السجل', hist_done: 'تم العثور على {n} طلب في السجل', hist_none: 'لا توجد نتائج في السجل', hist_hint: 'القائمة تعرض الطلبات الحديثة والمفتوحة. ابحث في كل السجل عن الأقدم (الهاتف أو المرجع أو رقم التتبع أو بداية الاسم).',
+  b_gen_big: '{n} سطر، المجموع {tot} دج، ستصدر في {k} فاتورة (حتى 500 سطر لكل فاتورة).',
   ch_h: 'قنوات الطلبات والإحالة', ch_p: 'ثلاث طرق تصلنا بها الطلبات دون إدخالها يدويًا. شارك الروابط مع صاحب المتجر.',
   ch_form: 'نموذج الطلب العام', ch_form_h: 'ضع الرابط في صفحة فيسبوك أو إنستغرام أو الإعلانات. يملأه الزبون وتصل الطلبية إلى هنا.',
   ch_hook: 'ويب هوك المتجر (WooCommerce وYouCan وأي متجر)', ch_hook_h: 'الصقه في المتجر: الإعدادات > Webhooks > إنشاء طلب (JSON). تُقبل فقط الطلبات بالدفع عند الاستلام.',
@@ -1386,12 +1475,34 @@ function bDs(o) {
   if (o.dstat === 'delivered' && !o.verified) s += ' <span class="bdg wait">' + T('unverified') + '</span>';
   return s;
 }
+function tagBadges(o) {
+  var out = '';
+  (o.tags || []).forEach(function (k) {
+    var d = null; L.TAGS.forEach(function (x) { if (x.k === k) d = x; });
+    if (!d || (S.role === 'merchant' && L.TAG_INTERNAL[k])) return;
+    out += '<span class="bdg ' + d.sev + '">' + T('tag_' + k) + '</span>';
+  });
+  return out;
+}
 function flagsHTML(o) {
   var f = (o.flags || []).slice();
   if (o.overnight && o.conf === 'new') f.push('overnight');
-  if (!f.length) return '';
-  var rl = L.riskLevel(o.flags);
-  return '<span class="flags">' + (rl === 'high' || rl === 'mid' ? '<span class="bdg ' + (rl === 'high' ? 'no' : 'wait') + '">' + T('rk_' + rl) + '</span>' : '') + f.map(function (x) { return '<span class="bdg ' + (x === 'overnight' ? 'info' : x === 'blocked' ? 'no' : 'wait') + '">' + T('fl_' + x) + '</span>'; }).join('') + '</span>';
+  var tb = tagBadges(o);
+  if (!f.length && !tb) return '';
+  var rl = L.riskLevel((o.flags || []).concat(o.tags || []));
+  return '<span class="flags">' + (rl === 'high' || rl === 'mid' ? '<span class="bdg ' + (rl === 'high' ? 'no' : 'wait') + '">' + T('rk_' + rl) + '</span>' : '') + f.map(function (x) { return '<span class="bdg ' + (x === 'overnight' ? 'info' : x === 'blocked' ? 'no' : 'wait') + '">' + T('fl_' + x) + '</span>'; }).join('') + tb + '</span>';
+}
+function tagsPanel(o) {
+  var cur = o.tags || [], h = '<div class="sec"><h3 class="small muted">' + T('tag_h') + '</h3><p class="small muted" style="margin:0 0 8px">' + T('tag_hint') + '</p><div class="tagbox" data-oid="' + esc(o.id) + '">';
+  ['contact', 'order', 'customer', 'risk', 'ops'].forEach(function (g) {
+    h += '<div class="tg"><span class="tgl">' + T('tg_' + g) + '</span>';
+    L.TAGS.filter(function (x) { return x.g === g; }).forEach(function (x) {
+      var on = cur.indexOf(x.k) >= 0;
+      h += '<button type="button" class="chip ' + x.sev + (on ? ' on' : '') + '" data-act="tagToggle" data-id="' + esc(o.id) + '" data-tag="' + x.k + '" aria-pressed="' + on + '">' + T('tag_' + x.k) + '</button>';
+    });
+    h += '</div>';
+  });
+  return h + '</div></div>';
 }
 function invBadge(s) {
   var c = { paid: 'ok', partial: 'wait', unpaid: 'info', settled: 'mute' }[s.status];
@@ -1543,7 +1654,8 @@ function filtOrders() {
     if (ui.fconf && o.conf !== ui.fconf) return false;
     if (ui.fds && o.dstat !== ui.fds) return false;
     if (ui.fw && String(o.wilaya) !== ui.fw) return false;
-    if (ui.fflag && !(o.flags && o.flags.length)) return false;
+    if (ui.fflag && !((o.flags && o.flags.length) || (o.tags && o.tags.length))) return false;
+    if (ui.ftag && (o.tags || []).indexOf(ui.ftag) < 0) return false;
     if (q) {
       var hay = L.fold([o.customer, o.product, o.ref, o.tracking, mname(o.merchantId)].join(' '));
       if (hay.indexOf(q) < 0 && !(qd.length >= 3 && (o.phone || '').indexOf(qd) >= 0)) return false;
@@ -1573,7 +1685,9 @@ VIEWS.orders = function () {
     '<div class="field"><label for="f-c">' + T('col_conf') + '</label><select id="f-c" data-ui="fconf"><option value="">' + T('all') + '</option>' + opts(L.CONF.map(function (c) { return [c, t('conf_' + c)]; }), ui.fconf) + '</select></div>' +
     '<div class="field"><label for="f-d">' + T('col_delivery') + '</label><select id="f-d" data-ui="fds"><option value="">' + T('all') + '</option>' + opts(L.DSTAT.map(function (c) { return [c, t('ds_' + c)]; }), ui.fds) + '</select></div>' +
     '<div class="field"><label for="f-w">' + T('f_wilaya') + '</label><select id="f-w" data-ui="fw"><option value="">' + T('all') + '</option>' + opts(wilayaItems(), ui.fw) + '</select></div>' +
+ '<div class="field"><label for="f-tag">' + T('f_tag') + '</label><select id="f-tag" data-ui="ftag"><option value="">' + T('all') + '</option>' + opts(L.TAGS.map(function (x) { return [x.k, t('tag_' + x.k)]; }), ui.ftag) + '</select></div>' +
     '<label class="check"><input id="f-fl" data-ui="fflag" type="checkbox"' + (ui.fflag ? ' checked' : '') + '> ' + T('f_flagged') + '</label></div></div>';
+  if (!S.demo) f += '<p class="muted small">' + T('hist_hint') + ' <button class="btn sm line" type="button" data-act="histSearch">' + T('hist_btn') + '</button></p>';
   var bulk = selN ? '<div class="bulkbar"><b>' + T('sel_n', { n: selN }) + '</b>' +
     '<button class="btn sm" type="button" data-act="bulkDelivery">' + T('bulk_delivery') + '</button>' +
     '<div class="field" style="min-width:160px"><label class="sr" for="bulk-assign">' + T('bulk_assign') + '</label><select id="bulk-assign" data-change="bulkAssign"><option value="">' + T('bulk_assign') + '</option><option value="-">' + T('unassigned') + '</option>' + opts(staffItems(), '') + '</select></div>' +
@@ -1636,6 +1750,7 @@ function queueCard(o) {
       '<div class="field"><label for="qe-total">' + T('f_total') + '</label><input id="qe-total" type="number" min="0" class="ltrin" value="' + (o.total || 0) + '"></div>' +
       '<div class="field"><label for="qe-dtype">' + T('f_dtype') + '</label><select id="qe-dtype">' + opts([['home', t('dt_home')], ['stopdesk', t('dt_stopdesk')]], o.dtype) + '</select></div></div>' +
       '<div style="margin-top:10px"><button class="btn line sm" type="button" data-act="qSaveEdit" data-id="' + esc(o.id) + '">' + T('save') + '</button></div></div>';
+    h += tagsPanel(o);
     h += '<div class="sec"><h3 class="small muted">' + T('q_outcome') + '</h3>' +
       '<div class="form-grid" style="margin-bottom:12px"><div class="field wide"><label for="q-note">' + T('q_note') + '</label><textarea id="q-note"></textarea></div>' +
       '<div class="field"><label for="q-when">' + T('q_postpone_to') + '</label><input id="q-when" type="datetime-local" class="ltrin" value="' + tomorrow + '"></div>' +
@@ -1827,6 +1942,7 @@ function evText(e) {
     case 'verify': return t('ev_verify');
     case 'invoice': return t('ev_invoice', { a: a });
     case 'credit': return t('ev_credit') + (a ? ' ' + a : '');
+    case 'tag': return t('ev_tag', { a: t('tag_' + a), b: b === '+' ? '+' : '−' });
     case 'anon': return t('ev_anon');
     case 'dispute': return t('ev_dispute', { a: a || '' });
     default: return e.type;
@@ -1919,6 +2035,7 @@ function orderDrawerHTML(o) {
     sel('od-conf', 'f_conf', L.CONF.map(function (c) { return [c, t('conf_' + c)]; }), o.conf) +
     '<div class="field"><label for="od-asg">' + T('d_assigned') + '</label><select id="od-asg"><option value="">' + T('unassigned') + '</option>' + opts(staffItems(), o.assignedTo || '') + '</select></div></div>' +
     '<div style="margin-top:10px"><button class="btn line sm" type="button" data-act="saveOrderStatus" data-id="' + esc(o.id) + '">' + T('save') + '</button></div></div>';
+  h += tagsPanel(o);
   var vf = o.dstat === 'delivered' ? (o.verified ? (o.dsource === 'admin' ? t('vf_admin') : t('vf_carrier')) : t('vf_merchant')) : '';
   h += '<div class="sec"><h3>' + T('d_delivery') + '</h3><div class="form-grid">' +
     '<div class="field"><label for="od-car">' + T('d_carrier') + '</label><select id="od-car"><option value="">' + T('select_ph') + '</option>' + opts(carrierItems(), o.carrier) + '</select></div>' +
@@ -2246,6 +2363,12 @@ ACT.dlApply = function () {
 ACT.billGen = function (el) {
   if (!S.isOwner) return toast(t('need_owner'), true);
   var m = S.merchants[el.getAttribute('data-id')]; if (!m) return;
+  if (!S.demo) return apiCall('POST', '/api/billing/statement', { merchantId: m.id }).then(function (r) {
+    if (r.none) return openModal('<h2>' + T('b_gen_h', { m: m.businessName }) + '</h2><p>' + T('b_gen_none', { d: S.cfg.returnDays }) + '</p><div class="acts"><button class="btn line" type="button" data-act="closeModal">' + T('close') + '</button></div>');
+    openModal('<h2>' + T('b_gen_h', { m: m.businessName }) + '</h2><p>' + T('b_gen_big', { n: r.count, tot: r.total, k: r.invoices }) + '</p><div class="tbl-wrap"><table style="min-width:0"><tbody>' + r.sample.map(function (i) {
+      return '<tr><td>' + esc(i.customer) + '<div class="cell-sub">' + esc(i.ref) + '</div></td><td>' + T(i.type === 'credit' ? 'inv_creditline' : 'inv_charge') + '</td><td class="r">' + money(i.amount) + '</td></tr>';
+    }).join('') + '</tbody></table></div><div class="acts"><button class="btn line" type="button" data-act="closeModal">' + T('cancel') + '</button><button class="btn" type="button" data-act="billIssue" data-id="' + esc(m.id) + '">' + T('b_issue') + '</button></div>');
+  }, function () { toast(t('err_generic'), true); });
   var st = L.buildStatement(m, vals(S.orders), vals(S.invoices), vals(S.disputes), S.cfg, Date.now(), S.uid);
   if (!st) return openModal('<h2>' + T('b_gen_h', { m: m.businessName }) + '</h2><p>' + T('b_gen_none', { d: S.cfg.returnDays }) + '</p><div class="acts"><button class="btn line" type="button" data-act="closeModal">' + T('close') + '</button></div>');
   openModal('<h2>' + T('b_gen_h', { m: m.businessName }) + '</h2><div class="tbl-wrap"><table style="min-width:0"><tbody>' + st.inv.items.map(function (i) {
@@ -2256,6 +2379,9 @@ ACT.billGen = function (el) {
 ACT.billIssue = function (el) {
   if (!S.isOwner) return toast(t('need_owner'), true);
   var m = S.merchants[el.getAttribute('data-id')]; if (!m) return;
+  if (!S.demo) { S.pause = true; return apiCall('POST', '/api/billing/statement', { merchantId: m.id, issue: true }).then(function (r) {
+    S.pause = false; closeModal(); toast(t('b_issued', { n: (r.numbers || []).join(', ') })); if (window.syncNow) window.syncNow(); else dirty();
+  }, function () { S.pause = false; toast(t('err_generic'), true); }); }
   var st = L.buildStatement(m, vals(S.orders), vals(S.invoices), vals(S.disputes), S.cfg, Date.now(), S.uid);
   if (!st) return closeModal();
   var id = newId('invoices'), inv = st.inv;
@@ -2427,6 +2553,16 @@ function boot() {
   }).catch(function (e) { console.error(e); startDemo(); });
 }
 
+ACT.tagToggle = function (el) {
+  var o = S.orders[el.getAttribute('data-id')]; if (!o || S.role === 'merchant') return;
+  var k = el.getAttribute('data-tag'), cur = (o.tags || []).slice(), i = cur.indexOf(k), on = i < 0;
+  if (on) cur.push(k); else cur.splice(i, 1);
+  el.classList.toggle('on', on); el.setAttribute('aria-pressed', on ? 'true' : 'false');
+  saveOrderLocal(o, { tags: cur }, [{ type: 'tag', a: k, b: on ? '+' : '-' }]).catch(function () {
+    el.classList.toggle('on', !on); el.setAttribute('aria-pressed', !on ? 'true' : 'false'); toast(t('err_generic'), true);
+  });
+};
+
 /* ===== server mode: login, HTTP-backed db, merchant view, connections, accounts ===== */
 function apiCall(method, url, body) {
   return fetch(url, { method: method, credentials: 'same-origin', headers: { 'X-Requested-With': 'amc', 'Content-Type': 'application/json' }, body: body == null ? undefined : JSON.stringify(body) })
@@ -2455,6 +2591,7 @@ function httpDb() {
       if (s.type === 'col') s.fn(snapCol(col)); else s.fn(snapDoc(s.path));
     });
   }
+  window._injectOrders = function (list) { cache.orders = cache.orders || {}; list.forEach(function (d) { if (!cache.orders[d.id]) cache.orders[d.id] = d.data; }); notify('orders'); };
   var last = 0, lastAct = Date.now(), since = 0, gotCols = {};
   ['click', 'keydown', 'touchstart'].forEach(function (ev) { document.addEventListener(ev, function () { lastAct = Date.now(); }, true); });
   var inflight = null;
@@ -2479,7 +2616,7 @@ function httpDb() {
     return page().then(function () { return { changed: changed, since: newSince }; });
   }
   function run() {
-    last = Date.now();
+    last = Date.now(); window.syncNow = run;
     var cols = {}; subs.forEach(function (s) { cols[s.col] = 1; }); var names = Object.keys(cols);
     var fresh = names.filter(function (c) { return !gotCols[c]; }), old = names.filter(function (c) { return gotCols[c]; });
     var chain = Promise.resolve(), changedAll = {};
@@ -2611,7 +2748,7 @@ function merchantDrawerHTML(o) {
   var vf = o.dstat === 'delivered' ? (o.verified ? t('vf_carrier') : t('vf_merchant')) : '';
   var row = function (k, val) { return '<tr><th style="width:38%">' + T(k) + '</th><td>' + val + '</td></tr>'; };
   return '<div class="dhead"><div><h2>' + esc(o.customer) + '</h2><div class="muted small">' + (o.ref ? esc(o.ref) : '') + '</div></div><button class="btn line sm" type="button" data-act="closeDrawer">' + T('close') + '</button></div>' +
-    '<div class="flags">' + bConf(o.conf) + bDs(o) + '</div>' +
+    '<div class="flags">' + bConf(o.conf) + bDs(o) + tagBadges(o) + '</div>' +
     '<div class="sec"><h3>' + T('d_details') + '</h3><div class="tbl-wrap"><table style="min-width:0"><tbody>' +
     row('f_phone', '<span class="num">' + esc(L.fmtPhone(o.phone)) + '</span>') + row('f_wilaya', esc(wname(o.wilaya))) + row('f_commune', esc(o.commune)) + row('f_address', esc(o.address)) +
     row('f_product', esc(o.product) + ' × ' + esc(o.qty)) + row('f_total', money(o.total)) + row('f_dtype', T(o.dtype === 'stopdesk' ? 'dt_stopdesk' : 'dt_home')) +
@@ -2895,6 +3032,15 @@ ACT.bkRestore = function (el) {
   var day = el.getAttribute('data-day');
   if (!window.confirm(t('bk_confirm', { d: day }))) return;
   apiCall('POST', '/api/backup/restore', { day: day }).then(function () { toast(t('bk_restored')); setTimeout(function () { location.reload(); }, 1200); }, function () { toast(t('bk_fail'), true); });
+};
+
+ACT.histSearch = function () {
+  var q = String(ui.q || '').trim();
+  var qs = '/api/orders/search?limit=200&q=' + encodeURIComponent(q) + (ui.fm ? '&mid=' + encodeURIComponent(ui.fm) : '') + (ui.fconf ? '&conf=' + encodeURIComponent(ui.fconf) : '') + (ui.fds ? '&dstat=' + encodeURIComponent(ui.fds) : '');
+  apiCall('GET', qs).then(function (r) {
+    var l = r.orders || []; if (window._injectOrders) window._injectOrders(l);
+    toast(l.length ? t('hist_done', { n: l.length }) : t('hist_none'));
+  }, function () { toast(t('hist_none'), true); });
 };
 
 boot();

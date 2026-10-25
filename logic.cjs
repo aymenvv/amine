@@ -241,10 +241,17 @@ function computeFlags(o, all, now) {
   if (rets >= 2) flags.push('returner');
   if (cans >= 2) flags.push('cancelhist');
   if (o.dtype !== 'stopdesk' && String(o.address || '').trim().length < 10) flags.push('shortaddr');
+  if ((o.qty | 0) >= 5) flags.push('bulk');
+  var nm = String(o.customer || '').trim();
+  if (nm.length < 3 || /\d/.test(nm) || /(.)\1{3,}/.test(nm) || /^(test|aaa|xxx|asdf|qwerty)/i.test(nm)) flags.push('fakename');
+  if (/^0[567](\d)\1{7}$/.test(String(o.phone || '')) || /0123456|1234567|0000000/.test(String(o.phone || ''))) flags.push('fakephone');
   return flags;
 }
+var TAGS = [{"k": "phone_off", "g": "contact", "sev": "wait"}, {"k": "busy_line", "g": "contact", "sev": "info"}, {"k": "voicemail", "g": "contact", "sev": "info"}, {"k": "third_party", "g": "contact", "sev": "info"}, {"k": "callback_asked", "g": "contact", "sev": "info"}, {"k": "whatsapp_only", "g": "contact", "sev": "info"}, {"k": "foreign_lang", "g": "contact", "sev": "info"}, {"k": "chg_address", "g": "order", "sev": "wait"}, {"k": "addr_incomplete", "g": "order", "sev": "wait"}, {"k": "chg_product", "g": "order", "sev": "wait"}, {"k": "chg_qty", "g": "order", "sev": "wait"}, {"k": "chg_price", "g": "order", "sev": "wait"}, {"k": "out_of_zone", "g": "order", "sev": "no"}, {"k": "wants_stopdesk", "g": "order", "sev": "info"}, {"k": "other_recipient", "g": "order", "sev": "info"}, {"k": "wants_inspect", "g": "order", "sev": "wait"}, {"k": "never_ordered", "g": "customer", "sev": "no"}, {"k": "prank", "g": "customer", "sev": "no"}, {"k": "abusive", "g": "customer", "sev": "no"}, {"k": "undecided", "g": "customer", "sev": "wait"}, {"k": "price_complaint", "g": "customer", "sev": "wait"}, {"k": "wants_card", "g": "customer", "sev": "wait"}, {"k": "delivery_time", "g": "customer", "sev": "wait"}, {"k": "vip", "g": "customer", "sev": "ok"}, {"k": "suspect_fraud", "g": "risk", "sev": "no"}, {"k": "repeat_cancel", "g": "risk", "sev": "no"}, {"k": "test_order", "g": "risk", "sev": "no"}, {"k": "need_supervisor", "g": "ops", "sev": "wait"}, {"k": "ask_merchant", "g": "ops", "sev": "wait"}, {"k": "stock_issue", "g": "ops", "sev": "no"}, {"k": "urgent", "g": "ops", "sev": "wait"}];
+var TAG_INTERNAL = {abusive:1,need_supervisor:1,test_order:1};
+var TAG_W = { never_ordered: 40, prank: 60, abusive: 15, suspect_fraud: 60, repeat_cancel: 30, test_order: 60, out_of_zone: 20, stock_issue: 10, bulk: 15, fakename: 25, fakephone: 40 };
 var RISK_W = { blocked: 100, returner: 50, badphone: 40, dup24: 30, cancelhist: 25, shortaddr: 15 };
-function riskScore(flags) { var n = 0; (flags || []).forEach(function (f) { n += RISK_W[f] || 0; }); return Math.min(100, n); }
+function riskScore(flags) { var n = 0; (flags || []).forEach(function (f) { n += RISK_W[f] || TAG_W[f] || 0; }); return Math.min(100, n); }
 function riskLevel(flags) { var n = riskScore(flags); return n >= 50 ? 'high' : n >= 25 ? 'mid' : n > 0 ? 'low' : 'none'; }
 function deliveryPatch(o, inp, now) {
   var carrier = inp.carrier != null ? inp.carrier : (o.carrier || '');
@@ -552,7 +559,7 @@ root.L = {
   latin: latin, fold: fold, wilayaFrom: wilayaFrom, normPhone: normPhone, validPhone: validPhone, fmtPhone: fmtPhone, maskPhone: maskPhone,
   lt: lt, dayStart: dayStart, dayKey: dayKey, isOpen: isOpen, nextOpen: nextOpen, retryAt: retryAt, fromLocalInput: fromLocalInput, toLocalInput: toLocalInput,
   parseCSV: parseCSV, toCSV: toCSV, guessMap: guessMap, rowToFields: rowToFields, carrierStatus: carrierStatus,
-  newOrder: newOrder, computeFlags: computeFlags, riskScore: riskScore, riskLevel: riskLevel, freeIds: freeIds, confirmerStats: confirmerStats, slaStats: slaStats, weekReport: weekReport, setBlocklist: setBlocklist, deliveryPatch: deliveryPatch,
+  newOrder: newOrder, TAGS: TAGS, TAG_INTERNAL: TAG_INTERNAL, computeFlags: computeFlags, riskScore: riskScore, riskLevel: riskLevel, freeIds: freeIds, confirmerStats: confirmerStats, slaStats: slaStats, weekReport: weekReport, setBlocklist: setBlocklist, deliveryPatch: deliveryPatch,
   kpis: kpis, perDay: perDay, countBy: countBy,
   feeFor: feeFor, openDisputeIds: openDisputeIds, isBillable: isBillable, invSummary: invSummary, merchantBilling: merchantBilling,
   buildStatement: buildStatement, canDispute: canDispute, makeDemo: makeDemo

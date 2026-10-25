@@ -59,3 +59,13 @@ In the call queue, once a call is started, **Send confirm link** opens WhatsApp 
 - Risk badge on orders, response-time (SLA) card and capacity alert, upsell offer per merchant, weekly report per merchant, donut charts.
 - Nightly backup (kept 7 days, in the database) + full download and restore from Settings.
 - Testimonials and live numbers on the landing page appear only when real data exists (Settings > testimonials; 100+ delivered orders).
+
+## Scale: 100,000+ orders a month, with full history
+- Every order is kept forever in Postgres. Browsers only load a working set (open orders, in-transit, awaiting verification/billing, plus the last 2 days for confirmers, 3 for the owner, 14 for merchants). Older orders are found with "Search full history" (phone, reference, tracking, name start).
+- Dashboards' long-range numbers come from `/api/stats` (computed in the database). Statements are built in the database by `/api/billing/statement` and cut into invoices of 500 lines.
+- Tested on 300,000 orders (3x the target): confirmer first load ~2 s, merchant ~0.1 s, phone search ~4 ms, order creation with fraud flags ~3 ms. Issue invoices at least weekly to keep the owner's first load small.
+- Needs a paid Neon plan once storage passes the free tier (about 1 KB per order, so ~1.2 GB a year at 100k/month) and Netlify Pro for heavier traffic.
+
+## Languages, Search Console and Analytics
+- Arabic is `/`, French `/fr/`, English `/en/` (real pages with hreflang). Optional Netlify variables: `SITE_URL` (custom domain), `GSC_TOKEN` (Search Console HTML-tag token), `GA_ID` (GA4 Measurement ID, loads only after the visitor accepts). Leave them unset to keep everything off.
+- Agents can tag orders with 31 situations (call screen and order drawer); tags feed the risk level and can be filtered in Orders.
