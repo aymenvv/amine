@@ -6,12 +6,12 @@
 [hidden]{display:none!important}
 /* Layout: sticky top bar, scrolling tab strip, one working surface of white cards on a pale green ground. Order drawer slides in from the reading-end edge. Light only, to match the landing page. */
 :root{
-  --g900:#4A3480; --g700:#6B4FBB; --g600:#7C5CC4; --g500:#A98BE6;
-  --mint:#E6DAFA; --tint:#F3EEFC; --white:#FFFFFF; --ink:#2A2142; --muted:#675E85;
-  --line:#DCCFF3; --mist:#FAF8FE; --soft:#EFE9FA;
+  --g900:#0F4D32; --g700:#1A7F4B; --g600:#1F9A5A; --g500:#2FB36D;
+  --mint:#DDF5E7; --tint:#EEFAF3; --white:#FFFFFF; --ink:#10261B; --muted:#4A6357;
+  --line:#CDE8D8; --mist:#F6FCF8; --soft:#E8F6EE;
   --amber:#8A5300; --amber-bg:#FFF1CC; --red:#A32218; --red-bg:#FDE4E1; --blue:#1F4E79; --blue-bg:#E4EEF7;
   --f-ar:'Cairo',system-ui,sans-serif; --f-en:'Poppins','Cairo',system-ui,sans-serif;
-  --shadow:0 14px 34px -22px rgba(74,52,128,.55);
+  --shadow:0 14px 34px -22px rgba(15,77,50,.55);
   color-scheme:light;
 }
 *{box-sizing:border-box}
@@ -83,7 +83,7 @@ a{color:var(--g700)}
 .field>label{font-weight:600;font-size:.86rem}
 .field input,.field select,.field textarea{border:1.5px solid var(--line);border-radius:11px;background:#fff;min-height:42px;padding:8px 12px;width:100%;min-width:0}
 .field textarea{min-height:84px;resize:vertical}
-.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--g500);box-shadow:0 0 0 3px rgba(169,139,230,.15);outline:0}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--g500);box-shadow:0 0 0 3px rgba(47,179,109,.15);outline:0}
 .field input.ltrin{direction:ltr;text-align:start}
 .field .err{color:var(--red);font-size:.8rem;min-height:1em}
 .field.bad input,.field.bad select{border-color:var(--red)}
@@ -133,10 +133,10 @@ td.r,th.r{text-align:end}
 .hb .bar{height:10px;background:var(--soft);border-radius:999px;overflow:hidden}
 .hb .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--g500),var(--g700));border-radius:999px}
 .c-new{background:#8DB3D6}.c-calling{background:#E3B341}.c-confirmed{background:var(--g700)}.c-noanswer{background:#F0C86B}
-.c-postponed{background:#C7A8E0}.c-canceled{background:#D9695F}.c-wrong{background:#B58B85}.c-duplicate{background:#BDB3D6}.c-unreachable{background:#8C3A33}
+.c-postponed{background:#9ED9B8}.c-canceled{background:#D9695F}.c-wrong{background:#B58B85}.c-duplicate{background:#BDD9C7}.c-unreachable{background:#8C3A33}
 
 /* drawer + modal */
-.scrim{position:fixed;inset:0;background:rgba(50,35,90,.45);z-index:60;animation:fade .2s}
+.scrim{position:fixed;inset:0;background:rgba(15,77,50,.45);z-index:60;animation:fade .2s}
 @keyframes fade{from{opacity:0}}
 .drawer{position:fixed;inset-block:0;inset-inline-end:0;width:min(560px,100%);background:#fff;z-index:61;overflow-y:auto;box-shadow:-20px 0 50px -30px rgba(0,0,0,.6);animation:slide .25s ease;padding:20px 20px calc(30px + env(safe-area-inset-bottom,0px));display:grid;gap:16px;align-content:start}
 html[dir="rtl"] .drawer{box-shadow:20px 0 50px -30px rgba(0,0,0,.6)}
@@ -186,7 +186,7 @@ html[dir="rtl"] .drawer{animation-name:slideR}
 
 @media (prefers-reduced-motion:no-preference){
   #view>*{animation:vin .35s ease both}@keyframes vin{from{opacity:0;transform:translateY(8px)}}
-  .kpi,.card{transition:transform .2s ease,box-shadow .2s ease}.kpi:hover{transform:translateY(-3px);box-shadow:0 14px 26px -16px rgba(107,79,187,.5)}
+  .kpi,.card{transition:transform .2s ease,box-shadow .2s ease}.kpi:hover{transform:translateY(-3px);box-shadow:0 14px 26px -16px rgba(26,127,75,.5)}
   .donut circle[stroke-dasharray]{animation:dIn .8s ease both}@keyframes dIn{from{stroke-width:0;opacity:0}}
   .tab,.btn{transition:background .2s,color .2s,transform .15s}.btn:active{transform:scale(.97)}
   .toast{animation:vin .25s ease both}
@@ -1609,8 +1609,8 @@ function donut(parts, label) {
 function donutCards(k) {
   var pend = k.pending, other = k.wrong + k.duplicate, na = k.noanswer + k.unreachable;
   var notYet = Math.max(0, k.confirmed - k.delivered - k.shipped - k.returned);
-  var a = [{ label: t('dn_confirmed'), n: k.confirmed, c: '#6B4FBB' }, { label: t('dn_canceled'), n: k.canceled, c: '#C2410C' }, { label: t('dn_noanswer'), n: na, c: '#E3B341' }, { label: t('dn_other'), n: other, c: '#948DAE' }, { label: t('dn_pending'), n: pend, c: '#6FA3D0' }];
-  var b = [{ label: t('dn_delivered'), n: k.delivered, c: '#6B4FBB' }, { label: t('dn_transit'), n: k.shipped, c: '#6FA3D0' }, { label: t('dn_returned'), n: k.returned, c: '#C2410C' }, { label: t('dn_notyet'), n: notYet, c: '#D6D0E6' }];
+  var a = [{ label: t('dn_confirmed'), n: k.confirmed, c: '#1A7F4B' }, { label: t('dn_canceled'), n: k.canceled, c: '#C2410C' }, { label: t('dn_noanswer'), n: na, c: '#E3B341' }, { label: t('dn_other'), n: other, c: '#8AA697' }, { label: t('dn_pending'), n: pend, c: '#6FA3D0' }];
+  var b = [{ label: t('dn_delivered'), n: k.delivered, c: '#1A7F4B' }, { label: t('dn_transit'), n: k.shipped, c: '#6FA3D0' }, { label: t('dn_returned'), n: k.returned, c: '#C2410C' }, { label: t('dn_notyet'), n: notYet, c: '#D6D0E6' }];
   return '<div class="grid2"><div class="card"><h2>' + T('dn_h1') + '</h2>' + donut(a, t('dn_h1')) + '</div><div class="card"><h2>' + T('dn_h2') + '</h2>' + donut(b, t('dn_h2')) + '</div></div>';
 }
 function dashBody(mid) {
@@ -2402,10 +2402,10 @@ function invoiceHTML(inv, m) {
   var rows = inv.items.map(function (i) { return '<tr><td>' + esc(i.customer) + (i.ref ? ' <small>' + esc(i.ref) + '</small>' : '') + '</td><td>' + esc(tr(i.type === 'credit' ? 'inv_creditline' : 'inv_charge')) + '</td><td class="r">' + fm(i.amount) + '</td></tr>'; }).join('');
   var dtf = new Intl.DateTimeFormat(rtl ? 'ar-DZ-u-nu-latn' : 'en-GB', { timeZone: 'Africa/Algiers', day: '2-digit', month: 'long', year: 'numeric' });
   return '<!doctype html><html lang="' + lg + '" dir="' + (rtl ? 'rtl' : 'ltr') + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + esc(inv.number) + '</title><style>' +
-    'body{font-family:Cairo,"Segoe UI",Tahoma,Arial,sans-serif;color:#2A2142;margin:0;padding:32px;background:#fff;line-height:1.6}.w{max-width:760px;margin:auto}' +
-    'h1{color:#6B4FBB;margin:0 0 4px;font-size:26px}.top{display:flex;justify-content:space-between;gap:20px;border-bottom:3px solid #6B4FBB;padding-bottom:14px;margin-bottom:20px;flex-wrap:wrap}' +
-    '.n{direction:ltr;unicode-bidi:isolate;display:inline-block}table{width:100%;border-collapse:collapse;margin:18px 0}th,td{padding:9px 10px;border-bottom:1px solid #DCCFF3;text-align:start}th{background:#F3EEFC;font-size:13px}.r{text-align:end}small{color:#675E85}' +
-    '.tot td{font-weight:700;border-bottom:0}.box{background:#F3EEFC;border-radius:12px;padding:14px 16px}.muted{color:#675E85;font-size:14px}</style></head><body><div class="w">' +
+    'body{font-family:Cairo,"Segoe UI",Tahoma,Arial,sans-serif;color:#10261B;margin:0;padding:32px;background:#fff;line-height:1.6}.w{max-width:760px;margin:auto}' +
+    'h1{color:#1A7F4B;margin:0 0 4px;font-size:26px}.top{display:flex;justify-content:space-between;gap:20px;border-bottom:3px solid #1A7F4B;padding-bottom:14px;margin-bottom:20px;flex-wrap:wrap}' +
+    '.n{direction:ltr;unicode-bidi:isolate;display:inline-block}table{width:100%;border-collapse:collapse;margin:18px 0}th,td{padding:9px 10px;border-bottom:1px solid #CDE8D8;text-align:start}th{background:#EEFAF3;font-size:13px}.r{text-align:end}small{color:#4A6357}' +
+    '.tot td{font-weight:700;border-bottom:0}.box{background:#EEFAF3;border-radius:12px;padding:14px 16px}.muted{color:#4A6357;font-size:14px}</style></head><body><div class="w">' +
     '<div class="top"><div><h1>' + esc(tr('inv_html_title')) + ' <span class="n">' + esc(inv.number) + '</span></h1><div class="muted">AL Amine Confirmation · الأمين للتأكيد<br>WhatsApp <span class="n">0796 81 05 58</span></div></div>' +
     '<div class="muted">' + esc(tr('inv_html_to')) + '<br><b>' + esc(m.businessName || '') + '</b><br>' + esc(tr('inv_html_issued')) + ': ' + esc(dtf.format(new Date(inv.issuedAt))) + '<br>' + esc(tr('inv_html_due')) + ': ' + esc(dtf.format(new Date(inv.dueAt))) + '</div></div>' +
     '<table><thead><tr><th>' + esc(tr('col_customer')) + '</th><th></th><th class="r">' + esc(tr('inv_html_fee')) + '</th></tr></thead><tbody>' + rows +
