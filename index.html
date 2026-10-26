@@ -326,6 +326,39 @@ footer p,footer li{color:rgba(255,255,255,.82);font-size:.95rem}
   .hero h1 .pain{font-size:clamp(1.15rem,2.6vw,1.65rem);font-weight:700;color:rgba(255,255,255,.92)}
   .hero h1 .mid{font-size:clamp(1.25rem,3vw,1.9rem);font-weight:800;background:#fff;color:var(--g700);padding:.25em .7em;border-radius:16px;box-shadow:0 14px 30px -14px rgba(46,26,100,.7)}
   .hero h1 .dream{font-size:clamp(1.7rem,4.4vw,2.9rem);font-weight:800}
+
+.marq{direction:ltr;display:flex;overflow:hidden;padding:10px 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.marq .track{display:flex;flex:none;align-items:center;gap:18px;padding-inline-end:18px;margin:0;animation:marq 32s linear infinite}
+.marq:hover .track,.marq:focus-within .track{animation-play-state:paused}
+.marq .lg{flex:none;background:#fff;border:1.5px solid var(--line);border-radius:18px;height:84px;padding:12px 20px;display:grid;place-items:center;box-shadow:0 10px 24px -16px rgba(74,52,128,.5);transition:transform .25s,box-shadow .25s}
+.marq .lg:hover{transform:translateY(-6px) scale(1.05);box-shadow:0 18px 30px -16px rgba(74,52,128,.6)}
+.marq .lg img{display:block;height:52px;width:auto;max-width:200px;object-fit:contain}
+.marq .lg.txt{font-weight:800;font-size:1.15rem;color:var(--g900)}
+.center-note{text-align:center;margin-top:16px}
+@keyframes marq{to{transform:translateX(-100%)}}
+@media (prefers-reduced-motion:reduce){.marq{-webkit-mask-image:none;mask-image:none;flex-wrap:wrap;justify-content:center}.marq .track{animation:none;flex-wrap:wrap;justify-content:center}.marq .track.dup{display:none}}
+
+/* channels section */
+.sub-h{text-align:center;margin:44px 0 18px;font-size:clamp(1.25rem,2.4vw,1.6rem);color:var(--g700)}
+.center-t{text-align:center;max-width:760px;margin:16px auto 0}
+.chan .chan-r{font-weight:700;color:var(--g700)}
+.chan.sms .icbox{background:#ede9fe}.chan.tel .icbox{background:#ddd6fe}.chan.wa .icbox{background:#f3e8ff}
+.bubble{margin:6px 0 0;background:var(--g50,#f5f3ff);border:1px dashed var(--g500);border-radius:16px;padding:12px 14px;display:grid;gap:6px}
+.bubble figcaption{font-size:.74rem;color:var(--muted);font-weight:700}
+.bubble blockquote{margin:0;font-size:.92rem;line-height:1.7}
+.chan-n{font-size:.82rem;color:var(--muted)}
+.flow{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;counter-reset:f}
+.flow li{counter-increment:f;position:relative;background:#fff;border:1px solid var(--line);border-radius:16px;padding:44px 12px 14px;text-align:center;font-weight:600;font-size:.9rem}
+.flow li::before{content:counter(f);position:absolute;top:10px;inset-inline:0;margin-inline:auto;width:26px;height:26px;border-radius:50%;background:var(--g500);color:#fff;display:grid;place-items:center;font-size:.8rem}
+@media (max-width:899px){.flow{grid-template-columns:1fr;gap:10px}.flow li{padding:12px 52px;text-align:start}.flow li::before{top:50%;transform:translateY(-50%);inset-inline:auto;inset-inline-start:12px;margin:0}}
+.vs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:10px}
+.vs-bad{background:#fff;border-color:#e5e7eb}.vs-good{border:2px solid var(--g500)}
+.vs h4,.cards4 h4{margin:0 0 6px}
+@media (max-width:699px){.vs{grid-template-columns:1fr}}
+.mt{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.mt li{background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-weight:600;font-size:.9rem}
+.ch-cta{margin-top:44px;text-align:center;background:linear-gradient(135deg,var(--g500),var(--g700));color:#fff;border-radius:24px;padding:34px 22px;display:grid;gap:12px;justify-items:center}
+.ch-cta h3,.ch-cta p{margin:0;color:#fff}.ch-cta .btn{background:#fff;color:var(--g700)}
 </style>
 
 </head>
@@ -442,6 +475,57 @@ footer p,footer li{color:rgba(255,255,255,.82);font-size:.95rem}
     </div>
   </section>
 
+  <!-- Product knowledge -->
+  <section class="band white" id="product">
+    <div class="wrap">
+      <div class="sec-head center rv"><h2 data-i18n="pc_h"></h2><p data-i18n="pc_sub"></p></div>
+      <div class="cards4 fears">
+        <div class="card"><span class="icbox"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h10a4 4 0 0 1 4 4v12H9a4 4 0 0 1-4-4z"/><path d="M9 8h6M9 12h6"/></svg></span><h3 data-i18n="pc1_t"></h3><p data-i18n="pc1_d"></p></div>
+        <div class="card"><span class="icbox"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5a2 2 0 0 1 2-2h3l2 5-2.5 1.5a11 11 0 0 0 6 6L15 13l5 2v3a2 2 0 0 1-2 2A15 15 0 0 1 3 5z"/></svg></span><h3 data-i18n="pc2_t"></h3><p data-i18n="pc2_d"></p></div>
+        <div class="card"><span class="icbox"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9 11h6M9 14h4"/></svg></span><h3 data-i18n="pc3_t"></h3><p data-i18n="pc3_d"></p></div>
+        <div class="card"><span class="icbox"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/><path d="m9 12 2 2 4-4"/></svg></span><h3 data-i18n="pc4_t"></h3><p data-i18n="pc4_d"></p></div>
+      </div>
+      <p class="muted" style="text-align:center;margin-top:22px" data-i18n="pc_note"></p>
+    </div>
+  </section>
+
+
+  <!-- Intelligent confirmation: channels -->
+  <section class="band mint" id="channels">
+    <div class="wrap">
+      <div class="sec-head center rv"><h2 data-i18n="ch_h"></h2><p data-i18n="ch_sub"></p></div>
+      <h3 class="sub-h" data-i18n="ch_h3"></h3>
+      <div class="cards3 chans">
+        <article class="card chan sms"><span class="icbox"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg></span><h3 data-i18n="ch1_t"></h3><p class="chan-r" data-i18n="ch1_r"></p><p data-i18n="ch1_d"></p><figure class="bubble"><figcaption data-i18n="ch_ex"></figcaption><blockquote data-i18n="ch1_x"></blockquote></figure><p class="chan-n" data-i18n="ch1_n"></p></article>
+        <article class="card chan tel"><span class="icbox"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5a2 2 0 0 1 2-2h3l2 5-2.5 1.5a11 11 0 0 0 6 6L15 13l5 2v3a2 2 0 0 1-2 2A15 15 0 0 1 3 5z"/></svg></span><h3 data-i18n="ch2_t"></h3><p class="chan-r" data-i18n="ch2_r"></p><p data-i18n="ch2_d"></p><figure class="bubble"><figcaption data-i18n="ch_ex"></figcaption><blockquote data-i18n="ch2_x"></blockquote></figure><p class="chan-n" data-i18n="ch2_n"></p></article>
+        <article class="card chan wa"><span class="icbox"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9 9.5c.5 2.5 2.5 4.5 5 5"/></svg></span><h3 data-i18n="ch3_t"></h3><p class="chan-r" data-i18n="ch3_r"></p><p data-i18n="ch3_d"></p><figure class="bubble"><figcaption data-i18n="ch_ex"></figcaption><blockquote data-i18n="ch3_x"></blockquote></figure><p class="chan-n" data-i18n="ch3_n"></p></article>
+      </div>
+      <h3 class="sub-h" data-i18n="fl_h"></h3>
+      <ol class="flow">
+        <li><span data-i18n="fl1"></span></li><li><span data-i18n="fl2"></span></li><li><span data-i18n="fl3"></span></li><li><span data-i18n="fl4"></span></li><li><span data-i18n="fl5"></span></li><li><span data-i18n="fl6"></span></li>
+      </ol>
+      <p class="muted center-t" data-i18n="fl_note"></p>
+      <h3 class="sub-h" data-i18n="hs_h"></h3>
+      <p class="center-t hs-sc" data-i18n="hs_sc"></p>
+      <div class="vs">
+        <div class="card vs-bad"><h4 data-i18n="hs0_t"></h4><p data-i18n="hs0_d"></p></div>
+        <div class="card vs-good"><h4 data-i18n="hs1_t"></h4><p data-i18n="hs1_d"></p></div>
+      </div>
+      <p class="muted center-t" data-i18n="hs_note"></p>
+      <h3 class="sub-h" data-i18n="bn_h"></h3>
+      <div class="cards4">
+        <div class="card"><h4 data-i18n="bn1_t"></h4><p data-i18n="bn1_d"></p></div>
+        <div class="card"><h4 data-i18n="bn2_t"></h4><p data-i18n="bn2_d"></p></div>
+        <div class="card"><h4 data-i18n="bn3_t"></h4><p data-i18n="bn3_d"></p></div>
+        <div class="card"><h4 data-i18n="bn4_t"></h4><p data-i18n="bn4_d"></p></div>
+      </div>
+      <h3 class="sub-h" data-i18n="mt_h"></h3>
+      <ul class="mt" id="mtList" aria-label="metrics"></ul>
+      <p class="muted center-t" data-i18n="mt_note"></p>
+      <div class="ch-cta"><h3 data-i18n="ch_cta"></h3><p data-i18n="ch_cta_d"></p><a class="btn" href="#signup" data-i18n="ch_btn"></a></div>
+    </div>
+  </section>
+
   <!-- Calculator -->
   <section class="band grad" id="calculator">
     <div class="wrap">
@@ -503,11 +587,12 @@ footer p,footer li{color:rgba(255,255,255,.82);font-size:.95rem}
   <section class="band mint">
     <div class="wrap">
       <div class="sec-head rv"><h2 data-i18n="car_h"></h2><p data-i18n="car_sub"></p></div>
-      <div class="badges">
-        <span class="badge-lg ltr">ZR Express</span>
-        <span class="badge-lg ltr">Yalidine</span>
-        <span class="badge-lg dash" data-i18n="car_other"></span>
+      <div class="marq" role="group" aria-roledescription="carousel" aria-label="ZR Express, Yalidine, Noest, Maystro Delivery, Ecotrack, Procolis, Guepex">
+        <ul class="track"><li class="lg"><img src="/logo-zr.webp" width="191" height="52" alt="ZR Express" loading="lazy" decoding="async"></li><li class="lg"><img src="/logo-yalidine.webp" width="181" height="56" alt="Yalidine Express" loading="lazy" decoding="async"></li><li class="lg"><img src="/logo-noest.webp" width="56" height="56" alt="Noest" loading="lazy" decoding="async"></li><li class="lg"><img src="/logo-maystro.webp" width="94" height="52" alt="Maystro Delivery" loading="lazy" decoding="async"></li><li class="lg txt ltr">Ecotrack</li><li class="lg txt ltr">Procolis</li><li class="lg txt ltr">Guepex</li></ul>
+        <ul class="track dup" aria-hidden="true"><li class="lg"><img src="/logo-zr.webp" width="191" height="52" alt="" loading="lazy" decoding="async"></li><li class="lg"><img src="/logo-yalidine.webp" width="181" height="56" alt="" loading="lazy" decoding="async"></li><li class="lg"><img src="/logo-noest.webp" width="56" height="56" alt="" loading="lazy" decoding="async"></li><li class="lg"><img src="/logo-maystro.webp" width="94" height="52" alt="" loading="lazy" decoding="async"></li><li class="lg txt ltr">Ecotrack</li><li class="lg txt ltr">Procolis</li><li class="lg txt ltr">Guepex</li></ul>
       </div>
+      <p class="center-note"><span class="badge-lg dash" data-i18n="car_other"></span></p>
+      <p class="muted small" style="margin-top:14px" data-i18n="car_note"></p>
     </div>
   </section>
 
@@ -650,6 +735,7 @@ footer p,footer li{color:rgba(255,255,255,.82);font-size:.95rem}
       <div><h3 data-i18n="hours_h"></h3><p><span data-i18n="foot_days"></span> <span class="ltr">08:00 - 17:00</span></p></div>
     </div>
     <p class="copyr foot-legal"><a href="/terms.html" data-i18n="terms_l"></a><a href="/privacy.html" data-i18n="priv_l"></a></p>
+    <!--__GUIDES__-->
     <nav class="copyr foot-legal" aria-label="Languages · اللغات · Langues"><a href="/" hreflang="ar" lang="ar">العربية</a><a href="/fr/" hreflang="fr" lang="fr">Français</a><a href="/en/" hreflang="en" lang="en">English</a></nav>
     <p class="copyr">© 2026 AL Amine Confirmation · <a href="/merchant" data-i18n="login_link" style="color:#fff;text-decoration:underline"></a> · <a href="/app" data-i18n="team_link" style="color:#fff;text-decoration:underline"></a></p>
   </div>
@@ -666,6 +752,8 @@ footer p,footer li{color:rgba(255,255,255,.82);font-size:.95rem}
   var WA='213796810558';
   var T={
   ar:{
+    car_note:'التحديث التلقائي للحالة متوفر حاليًا مع ZR Express وYalidine. مع بقية الشركات: أضف رقم التتبع وتراجع فريقنا التسليم قبل أن يدخل في فاتورتك. أسماء الشركات لأصحابها، وذكرها لا يعني شراكة رسمية.',
+    pc_h:'نقرأ عن منتجك أولًا… ثم نشرحه للزبون قبل أن نؤكد',pc_sub:'التأكيد الجيد ليس مجرد سؤال «هل ما زلت تريد الطلب؟». الزبون يسأل، ومن يتصل به يجب أن يعرف المنتج.',pc1_t:'تعطينا ورقة المنتج',pc1_d:'مواصفات المنتج، السعر، مدة التوصيل، الضمان أو سياسة الإرجاع، وأهم الأسئلة المتكررة. تكتبها مرة واحدة في لوحتك كنص مكالمة.',pc2_t:'الموظف يقرؤها قبل الاتصال',pc2_d:'قبل كل مكالمة يرى الموظف نص منتجك وعرضك الإضافي إن وجد، فيعرف ماذا سيستلم الزبون بالضبط.',pc3_t:'يشرح للزبون ويجيب عن أسئلته',pc3_d:'يوضّح المنتج والسعر والتوصيل، ويجيب عن اعتراضات مثل «هل هو أصلي؟» أو «متى يصل؟» بما كتبته أنت فقط.',pc4_t:'لا نختلق معلومات',pc4_d:'إذا سأل الزبون عن شيء ليس في ورقة المنتج، لا نخمّن ولا نعد بما لا تقدّمه: نسجّل السؤال في سجل المكالمة لتضيف الجواب.',pc_note:'هدفنا: زبون يعرف ما سيستلمه قبل أن يصل الطرد.', ch_h:'أكثر من تأكيد طلب… كل مكالمة لها هدف', ch_sub:'موظفونا يفهمون الطلب، يجيبون عن أسئلة الزبون، ويختارون القناة المناسبة ليتخذ قراره عن علم. ثم نسجّل النتيجة كما هي، دون ضغط ودون وعود مبالغ فيها.', ch_h3:'ثلاث قنوات، عملية واحدة منسّقة', ch1_t:'رسالة SMS', ch1_r:'للتواصل الأول والتذكير', ch1_d:'رسالة قصيرة تطلب التحقق من الطلب أو تذكّر بتفاصيل التوصيل، وتُستعمل عند الحاجة فقط.', ch1_x:'«مرحبًا! نتواصل معك بخصوص طلبك الأخير لمنتج [المنتج]. اتصل بنا إن كان لديك أي سؤال.»', ch1_n:'الرد عبر الرسائل يتوقف على مزوّد الخدمة والإعداد المتفق عليه، ولا يتوفر في كل الحالات.', ch2_t:'مكالمة هاتفية', ch2_r:'للحديث المباشر', ch2_d:'يعرّف الموظف بنفسه، يحدد الطلب، يتأكد أن الزبون ما زال يريده، يوضّح تفاصيل المنتج، يجيب عن الأسئلة، يراجع العنوان ويسجّل القرار.', ch2_x:'«السلام عليكم، أتصل بخصوص طلبك لمنتج [المنتج]. أريد أن أؤكد التفاصيل وأتأكد أنه ليس لديك أي سؤال قبل أن نُنهي الطلب.»', ch2_n:'هذه هي القناة الأساسية في خدمتنا.', ch3_t:'واتساب', ch3_r:'للتوضيح والمتابعة', ch3_d:'رسائل لتأكيد الطلب، توضيح المنتج، إرسال صور أو معلومات يعتمدها التاجر عند الحاجة، ومتابعة أسئلة الزبون.', ch3_x:'«مرحبًا! نتواصل معك بخصوص طلبك لمنتج [المنتج]. هل تريد أن نوضّح لك أي تفاصيل عن المنتج أو التوصيل قبل التأكيد؟»', ch3_n:'رسائل واتساب شيء، والمكالمات الصوتية عبره شيء آخر، وهي لا تتوفر إلا إذا كان الإعداد والحساب يدعمانها. نحدد ذلك معك بدقة.', ch_ex:'مثال توضيحي (ليس محادثة حقيقية)', fl_h:'كيف تعمل القنوات معًا', fl1:'وصول الطلب', fl2:'مراجعة تفاصيله', fl3:'اختيار القناة المناسبة', fl4:'الإجابة عن أسئلة الزبون', fl5:'تسجيل قرار الزبون', fl6:'تحديث الحالة والمتابعة حسب قواعدك', fl_note:'ليس على كل زبون أن يتلقى الرسائل على القنوات الثلاث. نختار القناة بحسب تفضيل الزبون وقواعد المتابعة المتفق عليها لتفادي الإزعاج والتكرار.', hs_h:'ماذا يحدث حين يتردد الزبون؟', hs_sc:'زبون طلب منتجًا لكنه غير متأكد من المقاس.', hs0_t:'التأكيد العادي', hs0_d:'«هل تؤكد طلبك؟ نعم أم لا؟» فيقول الزبون «لا» لأنه لم يفهم المقاس، وينتهي الطلب.', hs1_t:'طريقتنا', hs1_d:'يراجع الموظف النسخة المطلوبة، يعود إلى معلومات المنتج التي اعتمدتها، يسأل ما الذي يحتاج توضيحه، يشرح المقاس، ثم يسجّل قرار الزبون.', hs_note:'معالجة سؤال مشروع قد تساعد على تفادي إلغاء سببه سوء الفهم. نحن لا نضمن البيع، ونحترم القرار النهائي للزبون.', bn_h:'ما الذي صُمّمت له هذه العملية', bn1_t:'زبائن أفضل اطلاعًا', bn1_d:'الأسئلة تُعالج قبل الشحن.', bn2_t:'تأكيدات أكثر انتظامًا', bn2_d:'مسار متفق عليه بدل الارتجال.', bn3_t:'أخطاء أقل يمكن تفاديها', bn3_d:'تُراجع بيانات الطلب والتوصيل عند الحاجة.', bn4_t:'رؤية أوضح لعملياتك', bn4_d:'نتائج التأكيد والمتابعات مسجّلة.', mt_h:'ما الذي تتابعه في لوحتك', mt_list:'طلبات أُسندت للتأكيد|طلبات تم الوصول إلى أصحابها|مؤكَّدة|مرفوضة|قيد الانتظار|زبائن لا يردّون|متابعات مطلوبة', mt_note:'نسبة التأكيد = الطلبات المؤكَّدة ÷ الطلبات المؤهلة المسندة للتأكيد في الفترة نفسها. وهي تختلف عن نسبة الوصول إلى الزبون وعن نسبة نجاح التسليم. لوحتك تعرض أرقام طلباتك أنت فقط.', ch_cta:'لنبنِ معًا مسار تأكيد أفضل لمتجرك', ch_cta_d:'نكيّف المسار حسب حجم طلباتك ونوع منتجاتك وتفضيلات زبائنك. ابدأ بتجربة مجانية على 20 طلبًا.', ch_btn:'ابدأ التجربة المجانية',
     su_h:'افتح حسابك الآن: أول {n} طلبًا علينا',su_p:'دقيقة واحدة. بدون بطاقة بنكية وبدون اشتراك.',su_biz:'اسم متجرك أو نشاطك',su_name:'اسمك الكامل',su_phone:'رقم هاتفك',su_login:'اسم الدخول (بريد إلكتروني أو اسم مستخدم)',su_pw:'كلمة السر (10 أحرف على الأقل)',su_go:'أنشئ حسابي',su_note:'بالتسجيل فأنت توافق على الشروط وسياسة الخصوصية.',su_bad:'تأكد من البيانات: الاسم، رقم هاتف جزائري صحيح، اسم دخول بلا مسافات، وكلمة سر من 10 أحرف.',su_exists:'اسم الدخول مستعمل. اختر غيره.',su_many:'محاولات كثيرة. حاول لاحقًا.',pf_h:'أرقام حقيقية من منصتنا',pf_orders:'طلب مستلم',pf_conf:'نسبة التأكيد',pf_del:'طلب مسلَّم',pf_mer:'تاجر نشط',
     scene_h:'هل تعرف هذا الكلام؟',
     scene_q:'«عندي 100 طلب، نصفهم ما يردّوش أو يقولو ما طلبتش. نخلّص على الإعلان وعلى التوصيل ذهابًا وإيابًا. والموظفة اللي نشغّلها تتعب بعد أسبوعين. وين نلقى واحد يتصل بسرعة، يكون صادق، ويعطيني الأرقام بالتفصيل؟»',
@@ -681,7 +769,7 @@ footer p,footer li{color:rgba(255,255,255,.82);font-size:.95rem}
     fr4_t:'وماذا أخسر إن لم تعجبني الخدمة؟',
     fr4_d:'لا شيء. أول {n} طلبًا مجانًا، لا اشتراك ولا عقد، وتتوقف متى شئت.',
     cta_bar:'جرّب {n} طلبًا مجانًا',
-    hero_h1a:'تعبت من زبائن يطلبون ثم يرفضون الطرد، ومن إعلانات تدفع ثمنها بلا نتيجة؟',hero_h1b:'ادفع فقط عند التسليم، وأول {n} طلبًا مجانًا',hero_h1c:'اشحن طلبات حقيقية فقط، ومتضيعش نهارك في التلفون، وركّز في إيجاد المنتجات المربحة الأخرى لتكبر أرباحك.',
+    hero_h1a:'تعبت من زبائن يطلبون ثم يرفضون الطرد، ومن إعلانات تدفع ثمنها بلا نتيجة؟',hero_h1b:'ادفع فقط عند التسليم، وأول {n} طلبًا مجانًا',hero_h1c:'اشحن طلبات حقيقية فقط، ومتضيعش نهارك في التلفون ولا تجري ورا الموظفين المكلفين بالتأكيد، وركّز في إيجاد المزيد من المنتجات الرابحة.',
     brand:'الأمين للتأكيد',
     nav_how:'كيف نعمل',nav_calc:'الحاسبة',nav_price:'الأسعار',nav_faq:'الأسئلة الشائعة',
     trial:'اطلب تجربة مجانية',wa:'راسلنا على واتساب',wa_label:'راسلنا على واتساب',
@@ -748,6 +836,8 @@ footer p,footer li{color:rgba(255,255,255,.82);font-size:.95rem}
     lead_msg:function(n,p,s,o){return 'مرحبا، أريد تجربة مجانية لخدمة التأكيد.\nالاسم: '+n+'\nالهاتف: '+p+'\nالمتجر: '+(s||'-')+'\nالطلبات شهرياً: '+o;}
   },
   en:{
+    car_note:'Automatic status updates are available today with ZR Express and Yalidine. With the other carriers, add the tracking number and our team reviews the delivery before it enters your invoice. Carrier names belong to their owners, and listing them does not imply an official partnership.',
+    pc_h:'We read about your product first… then explain it to the buyer before we confirm',pc_sub:'Good confirmation is more than asking "do you still want the order?". Buyers ask questions, and the person calling must know the product.',pc1_t:'You give us the product sheet',pc1_d:'Features, price, delivery time, warranty or return policy, and the most common questions. You write it once in your dashboard as a call script.',pc2_t:'The agent reads it before calling',pc2_d:'Before every call the agent sees your product script and your extra offer, if any, so they know exactly what the buyer will receive.',pc3_t:'They explain and answer questions',pc3_d:'They explain the product, price and delivery, and answer objections like "is it original?" or "when does it arrive?" using only what you wrote.',pc4_t:'We never invent information',pc4_d:'If a buyer asks something that is not in your sheet, we do not guess or promise what you do not offer: we log the question in the call record so you can add the answer.',pc_note:'Our aim: a buyer who knows what they will receive before the parcel arrives.', ch_h:'More Than Order Confirmation. Every Conversation Has a Purpose.', ch_sub:'Our agents understand the order, answer the buyer\'s questions and pick the right channel so the customer can decide with confidence. Then we record the outcome as it really is, with no pressure and no inflated promises.', ch_h3:'Three channels, one coordinated process', ch1_t:'SMS', ch1_r:'For first contact and reminders', ch1_d:'A short message that asks the customer to verify the order or reminds them of delivery details. Used only when it fits.', ch1_x:'"Hello! We\'re contacting you about your recent order of [Product]. Please contact us if you have a question."', ch1_n:'Reply-based workflows depend on the SMS provider and the agreed setup, and are not available everywhere.', ch2_t:'Phone call', ch2_r:'For direct conversation', ch2_d:'The agent introduces themselves, identifies the order, checks the customer still wants it, clarifies product details, answers questions, checks the address and records the decision.', ch2_x:'"Hello, I\'m calling regarding your order for [Product]. I would like to confirm the details and check whether you have any questions before we finalize it."', ch2_n:'This is the core channel of our service.', ch3_t:'WhatsApp', ch3_r:'For clarification and follow-up', ch3_d:'Messages to confirm the order, clarify the product, share images or merchant-approved information when appropriate, and follow up on questions.', ch3_x:'"Hello! We\'re contacting you about your order for [Product]. Would you like us to clarify any product or delivery details before we confirm it?"', ch3_n:'WhatsApp messages and WhatsApp voice calls are different things. Voice calls only exist if the account and setup support them. We agree this with you precisely.', ch_ex:'Illustrative example (not a real conversation)', fl_h:'How the channels work together', fl1:'Order received', fl2:'Agent reviews the details', fl3:'Right channel chosen', fl4:'Customer questions answered', fl5:'Decision recorded', fl6:'Status updated, follow-up per your rules', fl_note:'Not every customer receives messages on all three channels. We pick the channel from the customer\'s preference and the agreed follow-up rules, to avoid repeated contact.', hs_h:'What happens when a customer hesitates?', hs_sc:'A customer ordered a product but is unsure the size is right.', hs0_t:'Basic confirmation', hs0_d:'"Do you confirm your order? Yes or no?" The customer says no because the size was unclear, and the order is lost.', hs1_t:'Our approach', hs1_d:'The agent checks the selected variant, consults the product information you approved, asks what needs clarifying, explains the sizing, then records the customer\'s decision.', hs_note:'Answering a legitimate question can help prevent cancellations caused by confusion. We do not guarantee a sale, and we respect the customer\'s final choice.', bn_h:'What this process is designed to do', bn1_t:'Better-informed customers', bn1_d:'Questions are addressed before shipping.', bn2_t:'More structured confirmations', bn2_d:'An agreed process instead of improvising.', bn3_t:'Fewer preventable errors', bn3_d:'Order and delivery details are checked where appropriate.', bn4_t:'Clearer operational visibility', bn4_d:'Outcomes and follow-ups are recorded.', mt_h:'What you can monitor in your dashboard', mt_list:'Orders assigned for confirmation|Orders reached|Confirmed|Declined|Pending|Unreachable customers|Follow-ups required', mt_note:'Confirmation rate = confirmed orders ÷ eligible orders assigned for confirmation in the same period. It is different from the contact rate and from the delivery success rate. Your dashboard shows only your own orders.', ch_cta:'Let\'s Build a Better Order Confirmation Process', ch_cta_d:'We adapt the workflow to your order volume, product complexity and customer preferences. Start with a free trial of 20 orders.', ch_btn:'Start the free trial',
     su_h:'Open your account now: your first {n} orders are on us',su_p:'One minute. No bank card and no subscription.',su_biz:'Your store or business name',su_name:'Your full name',su_phone:'Your phone number',su_login:'Login name (email or username)',su_pw:'Password (at least 10 characters)',su_go:'Create my account',su_note:'By signing up you agree to the terms and privacy policy.',su_bad:'Please check: name, a valid Algerian phone number, a login without spaces, and a password of 10+ characters.',su_exists:'That login is taken. Choose another.',su_many:'Too many attempts. Try again later.',pf_h:'Real numbers from our platform',pf_orders:'orders received',pf_conf:'confirmation rate',pf_del:'orders delivered',pf_mer:'active merchants',
     scene_h:'Sound familiar?',
     scene_q:'"I get 100 orders. Half do not answer or say they never ordered. I pay for the ad and for delivery both ways. The girl I hired gets tired after two weeks. Where do I find someone who calls fast, is honest, and gives me the numbers in detail?"',
@@ -763,7 +853,7 @@ footer p,footer li{color:rgba(255,255,255,.82);font-size:.95rem}
     fr4_t:'What do I lose if I do not like it?',
     fr4_d:'Nothing. Your first {n} orders are free, there is no subscription or contract, and you can stop whenever you want.',
     cta_bar:'Try {n} free orders',
-    hero_h1a:'Tired of customers who order then refuse the parcel, and ads you pay for with nothing to show?',hero_h1b:'Pay only on delivery, and your first {n} orders are free',hero_h1c:'Ship only real orders, do not waste your day on the phone, and focus on finding your next profitable products.',
+    hero_h1a:'Tired of customers who order then refuse the parcel, and ads you pay for with nothing to show?',hero_h1b:'Pay only on delivery, and your first {n} orders are free',hero_h1c:'Ship only real orders, stop wasting your day on the phone or chasing confirmers, and focus on finding more winning products.',
     brand:'AL Amine Confirmation',
     nav_how:'How it works',nav_calc:'Calculator',nav_price:'Pricing',nav_faq:'FAQ',
     trial:'Request free trial',wa:'Chat on WhatsApp',wa_label:'Chat on WhatsApp',
@@ -830,6 +920,8 @@ footer p,footer li{color:rgba(255,255,255,.82);font-size:.95rem}
     lead_msg:function(n,p,s,o){return 'Hello, I would like a free trial of your confirmation service.\nName: '+n+'\nPhone: '+p+'\nStore: '+(s||'-')+'\nOrders per month: '+o;}
   },
   fr:{
+    car_note:'La mise à jour automatique du statut est disponible aujourd\'hui avec ZR Express et Yalidine. Avec les autres transporteurs, ajoutez le numéro de suivi et notre équipe vérifie la livraison avant son entrée dans votre facture. Les noms des transporteurs appartiennent à leurs propriétaires et leur mention n\'implique aucun partenariat officiel.',
+    pc_h:'Nous lisons d\'abord votre fiche produit… puis nous l\'expliquons à l\'acheteur avant de confirmer',pc_sub:'Une bonne confirmation ne se limite pas à demander « voulez-vous toujours la commande ? ». L\'acheteur pose des questions, et la personne qui appelle doit connaître le produit.',pc1_t:'Vous nous donnez la fiche produit',pc1_d:'Caractéristiques, prix, délai de livraison, garantie ou politique de retour, et les questions les plus fréquentes. Vous l\'écrivez une fois dans votre tableau de bord sous forme de script d\'appel.',pc2_t:'L\'agent la lit avant d\'appeler',pc2_d:'Avant chaque appel, l\'agent voit le script de votre produit et votre offre complémentaire, s\'il y en a une, et sait exactement ce que l\'acheteur va recevoir.',pc3_t:'Il explique et répond aux questions',pc3_d:'Il présente le produit, le prix et la livraison, et répond aux objections comme « est-il d\'origine ? » ou « quand arrive-t-il ? » en s\'appuyant uniquement sur ce que vous avez écrit.',pc4_t:'Nous n\'inventons jamais d\'information',pc4_d:'Si l\'acheteur pose une question absente de votre fiche, nous ne devinons pas et ne promettons pas ce que vous ne proposez pas : nous notons la question dans le journal d\'appel pour que vous ajoutiez la réponse.',pc_note:'Notre objectif : un acheteur qui sait ce qu\'il va recevoir avant l\'arrivée du colis.', ch_h:'Plus qu\'une confirmation de commande. Chaque échange a un but.', ch_sub:'Nos agents comprennent la commande, répondent aux questions de l\'acheteur et choisissent le bon canal pour qu\'il décide en toute confiance. Nous enregistrons ensuite le résultat tel qu\'il est, sans pression et sans promesse exagérée.', ch_h3:'Trois canaux, un seul processus coordonné', ch1_t:'SMS', ch1_r:'Pour le premier contact et les rappels', ch1_d:'Un message court qui demande de vérifier la commande ou rappelle les détails de livraison. Utilisé seulement quand c\'est pertinent.', ch1_x:'« Bonjour ! Nous vous contactons au sujet de votre commande de [Produit]. Contactez-nous si vous avez une question. »', ch1_n:'Les réponses par SMS dépendent du fournisseur et de la configuration convenue, et ne sont pas disponibles partout.', ch2_t:'Appel téléphonique', ch2_r:'Pour un échange direct', ch2_d:'L\'agent se présente, identifie la commande, vérifie que le client la veut toujours, précise les détails du produit, répond aux questions, contrôle l\'adresse et enregistre la décision.', ch2_x:'« Bonjour, je vous appelle au sujet de votre commande de [Produit]. Je souhaite confirmer les détails et voir si vous avez des questions avant de finaliser. »', ch2_n:'C\'est le canal principal de notre service.', ch3_t:'WhatsApp', ch3_r:'Pour clarifier et relancer', ch3_d:'Messages pour confirmer la commande, clarifier le produit, partager des images ou des informations validées par le marchand si nécessaire, et suivre les questions.', ch3_x:'« Bonjour ! Nous vous contactons au sujet de votre commande de [Produit]. Souhaitez-vous que nous précisions des détails du produit ou de la livraison avant de confirmer ? »', ch3_n:'Les messages WhatsApp et les appels vocaux WhatsApp sont deux choses différentes. Les appels n\'existent que si le compte et la configuration les permettent. Nous le définissons précisément avec vous.', ch_ex:'Exemple illustratif (pas une vraie conversation)', fl_h:'Comment les canaux fonctionnent ensemble', fl1:'Commande reçue', fl2:'L\'agent étudie les détails', fl3:'Choix du bon canal', fl4:'Réponses aux questions du client', fl5:'Décision enregistrée', fl6:'Statut mis à jour, suivi selon vos règles', fl_note:'Tous les clients ne reçoivent pas de messages sur les trois canaux. Le canal est choisi selon la préférence du client et les règles de relance convenues, pour éviter les contacts répétés.', hs_h:'Que se passe-t-il quand le client hésite ?', hs_sc:'Un client a commandé un produit mais n\'est pas sûr de la taille.', hs0_t:'Confirmation basique', hs0_d:'« Confirmez-vous votre commande ? Oui ou non ? » Le client répond non car la taille n\'était pas claire, et la commande est perdue.', hs1_t:'Notre approche', hs1_d:'L\'agent vérifie la variante choisie, consulte les informations produit que vous avez validées, demande ce qu\'il faut clarifier, explique la taille, puis enregistre la décision du client.', hs_note:'Répondre à une question légitime peut aider à éviter les annulations dues à un malentendu. Nous ne garantissons pas la vente et nous respectons le choix final du client.', bn_h:'Ce pour quoi ce processus est conçu', bn1_t:'Des clients mieux informés', bn1_d:'Les questions sont traitées avant l\'expédition.', bn2_t:'Des confirmations plus structurées', bn2_d:'Un processus convenu plutôt que de l\'improvisation.', bn3_t:'Moins d\'erreurs évitables', bn3_d:'Les détails de commande et de livraison sont vérifiés si nécessaire.', bn4_t:'Une meilleure visibilité', bn4_d:'Les résultats et relances sont enregistrés.', mt_h:'Ce que vous suivez dans votre tableau de bord', mt_list:'Commandes confiées à la confirmation|Commandes jointes|Confirmées|Refusées|En attente|Clients injoignables|Relances à faire', mt_note:'Taux de confirmation = commandes confirmées ÷ commandes éligibles confiées à la confirmation sur la même période. Il diffère du taux de contact et du taux de livraison réussie. Votre tableau de bord ne montre que vos propres commandes.', ch_cta:'Construisons ensemble un meilleur processus de confirmation', ch_cta_d:'Nous adaptons le processus à votre volume de commandes, à la complexité de vos produits et aux préférences de vos clients. Commencez par un essai gratuit de 20 commandes.', ch_btn:'Commencer l\'essai gratuit',
     su_h:'Ouvrez votre compte maintenant : vos {n} premières commandes sont offertes',su_p:'Une minute. Sans carte bancaire et sans abonnement.',su_biz:'Nom de votre boutique ou entreprise',su_name:'Votre nom complet',su_phone:'Votre numéro de téléphone',su_login:'Identifiant (e-mail ou nom d\'utilisateur)',su_pw:'Mot de passe (10 caractères minimum)',su_go:'Créer mon compte',su_note:'En vous inscrivant, vous acceptez les conditions et la politique de confidentialité.',su_bad:'Vérifiez : nom, numéro algérien valide, identifiant sans espaces et mot de passe de 10 caractères minimum.',su_exists:'Cet identifiant est déjà pris. Choisissez-en un autre.',su_many:'Trop de tentatives. Réessayez plus tard.',pf_h:'Les vrais chiffres de notre plateforme',pf_orders:'commandes reçues',pf_conf:'taux de confirmation',pf_del:'commandes livrées',pf_mer:'marchands actifs',
     scene_h:'Ça vous rappelle quelque chose ?',
     scene_q:'« Je reçois 100 commandes. La moitié ne répond pas ou dit n\'avoir jamais commandé. Je paie la pub et la livraison aller-retour. L\'employée que j\'ai recrutée se fatigue au bout de deux semaines. Où trouver quelqu\'un qui appelle vite, qui est honnête et qui me donne les chiffres en détail ? »',
@@ -845,7 +937,7 @@ footer p,footer li{color:rgba(255,255,255,.82);font-size:.95rem}
     fr4_t:'Que perds-je si le service ne me plaît pas ?',
     fr4_d:'Rien. Vos {n} premières commandes sont gratuites, il n\'y a ni abonnement ni contrat, et vous arrêtez quand vous voulez.',
     cta_bar:'Essayez {n} commandes gratuites',
-    hero_h1a:'Fatigué des clients qui commandent puis refusent le colis, et des pubs payées sans rien en retour ?',hero_h1b:'Payez uniquement à la livraison, et vos {n} premières commandes sont offertes',hero_h1c:'N\'expédiez que de vraies commandes, ne perdez plus vos journées au téléphone et concentrez-vous sur la recherche de vos prochains produits rentables.',
+    hero_h1a:'Fatigué des clients qui commandent puis refusent le colis, et des pubs payées sans rien en retour ?',hero_h1b:'Payez uniquement à la livraison, et vos {n} premières commandes sont offertes',hero_h1c:'N\'expédiez que de vraies commandes, ne perdez plus vos journées au téléphone ni à courir après des confirmateurs, et concentrez-vous sur la recherche de produits gagnants.',
     brand:'AL Amine Confirmation',
     nav_how:'Comment ça marche',nav_calc:'Calculateur',nav_price:'Tarif',nav_faq:'FAQ',
     trial:'Demander un essai gratuit',wa:'Discuter sur WhatsApp',wa_label:'Discuter sur WhatsApp',
@@ -931,7 +1023,7 @@ footer p,footer li{color:rgba(255,255,255,.82);font-size:.95rem}
   function applyLang(l){
     lang=l;var t=T[l];
     var h=document.documentElement;h.lang=l;h.dir=(l==='ar'?'rtl':'ltr');
-    $$('[data-i18n]').forEach(function(el){var k=el.getAttribute('data-i18n');if(t[k]!==undefined)el.textContent=t[k];});
+    $$('[data-i18n]').forEach(function(el){var k=el.getAttribute('data-i18n');if(t[k]!==undefined)el.textContent=t[k];});var ml=document.getElementById('mtList');if(ml&&t.mt_list){ml.textContent='';t.mt_list.split('|').forEach(function(x){var li=document.createElement('li');li.textContent=x;ml.appendChild(li);});}
     $$('[data-unit]').forEach(function(el){el.textContent=t.u_da;});
     var sel=$('#f-orders');['o1','o2','o3','o4'].forEach(function(k,ix){sel.options[ix].textContent=t[k];});
     $$('.seg button').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-l')===l?'true':'false');});

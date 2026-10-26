@@ -95,6 +95,11 @@
     X-Robots-Tag = "noindex, nofollow"
 
 [[headers]]
+  for = "/logo-*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"
+
+[[headers]]
   for = "/og.jpg"
   [headers.values]
     Cache-Control = "public, max-age=86400"
