@@ -103,3 +103,8 @@
   for = "/og.jpg"
   [headers.values]
     Cache-Control = "public, max-age=86400"
+
+[[headers]]
+  for = "/hero-console-*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"

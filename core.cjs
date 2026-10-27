@@ -109,7 +109,7 @@ const setCookie = (token, maxAge) => 'amc_sid=' + encodeURIComponent(token) + ';
 
 /* ---------- permissions ---------- */
 const OWNER_ONLY_WRITE = ['merchants', 'invoices', 'payments', 'config', 'secrets'];
-const COLS = ['merchants', 'orders', 'invoices', 'payments', 'disputes', 'staff', 'config'];
+const COLS = ['merchants', 'orders', 'invoices', 'payments', 'disputes', 'products', 'staff', 'config'];
 const ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
 /* highest revision visible to this user (cheap: index lookups) */
 async function scopeRev(u) {
@@ -229,9 +229,34 @@ async function merchantOrderFromInput(u, inp) {
   if (f.customer.length < 2 || !L.validPhone(f.phone) || !L.WBYCODE[f.wilaya] || !f.product || !(f.qty >= 1) || !(f.total >= 0)) throw httpErr(400, 'invalid_order');
   return buildOrder(f, u.mid, inp.source === 'csv' ? 'csv' : 'manual', u.id);
 }
+/* product knowledge sheets: free text written by merchants, read by confirmers. Only known fields are kept, each with a length cap. */
+const PRODUCT_FIELDS = { name: 120, aliases: 300, price: 40, summary: 1500, benefits: 1500, variants: 800, usage: 1200, policy: 800, faq: 4000, dont: 800 };
+function productClean(body, mid, partial) {
+  const d = clean(body), out = {};
+  Object.keys(PRODUCT_FIELDS).forEach(k => { if (d[k] != null) out[k] = String(d[k]).slice(0, PRODUCT_FIELDS[k]).trim(); else if (!partial) out[k] = ''; });
+  if (!partial || d.active != null) out.active = d.active !== false;
+  if (!partial && !out.name) throw httpErr(400, 'invalid_product');
+  if (partial && out.name === '') throw httpErr(400, 'invalid_product');
+  if (!partial) out.merchantId = mid;
+  return out;
+}
+async function writeProduct(u, op, id, cur, body) {
+  if (op === 'delete') { if (!cur || (u.role === 'merchant' && cur.merchantId !== u.mid)) throw httpErr(u.role === 'merchant' ? 403 : 404, 'forbidden'); return delDoc('products', id); }
+  const now = Date.now();
+  if (op === 'update') {
+    if (!cur || (u.role === 'merchant' && cur.merchantId !== u.mid)) throw httpErr(403, 'forbidden');
+    return patchDoc('products', id, Object.assign(productClean(body, cur.merchantId, true), { updatedAt: now, updatedBy: u.id }));
+  }
+  const mid = u.role === 'merchant' ? u.mid : String((body && body.merchantId) || '');
+  if (cur && cur.merchantId !== mid) throw httpErr(403, 'forbidden');
+  if (!(await getDoc('merchants', mid))) throw httpErr(400, 'bad_merchant');
+  if (!cur && Number((await Q("SELECT COUNT(*)::int AS n FROM docs WHERE col='products' AND mid=$1", [mid]))[0].n) >= 300) throw httpErr(409, 'too_many_products');
+  return putDoc('products', id, Object.assign(productClean(body, mid, false), { createdAt: cur ? cur.createdAt || now : now, updatedAt: now, updatedBy: u.id }));
+}
 async function write(u, op, col, id, body) {
   if (!COLS.concat(['secrets']).includes(col) || col === 'staff' || !ID_RE.test(id)) throw httpErr(400, 'bad_path');
   const cur = await getDoc(col, id);
+  if (col === 'products') { if (u.role === 'staff') throw httpErr(403, 'forbidden'); return writeProduct(u, op, id, cur, body); }
   if (u.role === 'owner') {
     if (op === 'delete') return delDoc(col, id);
     const d = clean(body);
@@ -543,7 +568,7 @@ async function publicStats() {
   const v = { orders: r.total, confirmed: r.conf, delivered: r.del, merchants: ms, confRate: r.total ? Math.round(r.conf / r.total * 100) : 0, testimonials: (cfg.testimonials || []).slice(0, 6), trialOrders: cfg.trialOrders == null ? 20 : cfg.trialOrders };
   statsCache = { t: Date.now(), v }; return v;
 }
-const BACKUP_COLS = ['merchants', 'orders', 'invoices', 'payments', 'disputes', 'config', 'secrets', 'sys'];
+const BACKUP_COLS = ['merchants', 'orders', 'invoices', 'payments', 'disputes', 'products', 'config', 'secrets', 'sys'];
 async function runBackup() {
   const day = L.dayKey(Date.now()), docs = [];
   for (const col of BACKUP_COLS) for (const r of await Q('SELECT id,mid,data FROM docs WHERE col=$1', [col])) docs.push([col, r.id, r.mid, r.data]);

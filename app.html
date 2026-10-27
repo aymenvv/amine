@@ -197,6 +197,14 @@ html[dir="rtl"] .drawer{animation-name:slideR}
   .donut{justify-content:center}.page-h{flex-direction:column;align-items:stretch;gap:10px}
   .btn{min-height:46px}.card{padding:16px}table{font-size:.86rem}
 }
+
+details.pk{border:1px solid var(--line);border-radius:14px;background:var(--mist);padding:0 14px;margin:10px 0}
+details.pk>summary,details.pkcard>summary{cursor:pointer;padding:12px 0;font-weight:600;list-style:none}
+details.pkcard{padding:6px 18px}details.pkcard>summary{display:flex;gap:12px;align-items:center;flex-wrap:wrap}details.pkcard>summary .pk-t{flex:1;min-width:140px}
+details.pk[open]>summary,details.pkcard[open]>summary{border-bottom:1px solid var(--line);margin-bottom:10px}
+.pk-r h4,.pk-dont h4{margin:10px 0 4px;font-size:.82rem;color:var(--g700)}.pk-r p,.pk-r ul,.pk-r dl{margin:0 0 8px;font-size:.92rem;line-height:1.7}.pk-r ul{padding-inline-start:20px}
+.pk-r dt{font-weight:700}.pk-r dd{margin:0 0 8px}.pk-dont{background:var(--red-bg);color:var(--red);border-radius:12px;padding:8px 12px;margin:10px 0}.pk-dont h4{color:var(--red)}.pk-dont p{margin:0}
+.pk-none{margin:8px 0}
 </style>
 
 <header class="top">
@@ -996,6 +1004,32 @@ ar: {
 };
 
 Object.assign(window.I18N.en, {
+  tab_products: 'Products', pk_title: 'Product knowledge', pk_add: 'Add product', pk_edit: 'Edit product', pk_delete: 'Delete', pk_search_ph: 'Search by product name',
+  pk_intro_m: 'Describe each product once. Confirmers read this during the call so they can explain the product accurately to your customers. Write only what is true.',
+  pk_intro_t: 'Product sheets written by merchants. Read the sheet before and during the call, and never go beyond what it says.',
+  pk_empty_m: 'No products yet. Start with your best sellers.', pk_empty_t: 'No product sheets yet.',
+  pk_name: 'Product name (as it appears on orders)', pk_aliases: 'Other names used in orders (separate with commas)', pk_price: 'Price (DA)',
+  pk_summary: 'What it is', pk_benefits: 'Main benefits', pk_variants: 'Sizes, colors and options', pk_usage: 'How to use it and what is in the box', pk_policy: 'Delivery, warranty and returns',
+  pk_faq: 'Common questions and approved answers', pk_dont: 'Never say', pk_active: 'Use this sheet in calls',
+  pk_h_lines: 'One benefit per line.', pk_h_faq: 'One per line, written as: question | answer', pk_h_dont: 'Claims the confirmer must not make, for example medical promises.',
+  pk_on: 'Active', pk_off: 'Off', pk_enable: 'Turn on', pk_disable: 'Turn off', pk_del_q: 'Delete the sheet for "{n}"?',
+  pk_sheet: 'Product information', pk_nosheet: 'No product sheet for this product. Explain only what is in the order.', pk_blank: 'This sheet has no details yet.',
+  pk_nudge: 'You have not added product sheets yet. Confirmers explain your products better when they have them.'
+});
+Object.assign(window.I18N.ar, {
+  tab_products: 'المنتجات', pk_title: 'معلومات المنتجات', pk_add: 'إضافة منتج', pk_edit: 'تعديل المنتج', pk_delete: 'حذف', pk_search_ph: 'ابحث باسم المنتج',
+  pk_intro_m: 'اكتب وصف كل منتج مرة واحدة. يقرأ الموظف هذه المعلومات أثناء المكالمة ليشرح المنتج لزبائنك بدقة. اكتب فقط ما هو صحيح.',
+  pk_intro_t: 'بطاقات المنتجات التي يكتبها التجار. اقرأ البطاقة قبل المكالمة وأثناءها، ولا تقل أكثر مما فيها.',
+  pk_empty_m: 'لا توجد منتجات بعد. ابدأ بالمنتجات الأكثر مبيعًا.', pk_empty_t: 'لا توجد بطاقات منتجات بعد.',
+  pk_name: 'اسم المنتج (كما يظهر في الطلبات)', pk_aliases: 'أسماء أخرى تظهر في الطلبات (افصل بينها بفاصلة)', pk_price: 'السعر (دج)',
+  pk_summary: 'ما هو المنتج', pk_benefits: 'أهم المزايا', pk_variants: 'المقاسات والألوان والخيارات', pk_usage: 'طريقة الاستعمال ومحتويات العلبة', pk_policy: 'التوصيل والضمان والإرجاع',
+  pk_faq: 'الأسئلة الشائعة والأجوبة المعتمدة', pk_dont: 'ممنوع قوله', pk_active: 'استعمل هذه البطاقة في المكالمات',
+  pk_h_lines: 'ميزة واحدة في كل سطر.', pk_h_faq: 'سؤال في كل سطر بهذه الصيغة: السؤال | الجواب', pk_h_dont: 'ادعاءات لا يجوز للموظف قولها، مثل الوعود الطبية.',
+  pk_on: 'مفعّلة', pk_off: 'متوقفة', pk_enable: 'تفعيل', pk_disable: 'إيقاف', pk_del_q: 'حذف بطاقة «{n}»؟',
+  pk_sheet: 'معلومات المنتج', pk_nosheet: 'لا توجد بطاقة لهذا المنتج. اشرح فقط ما هو مكتوب في الطلب.', pk_blank: 'لا توجد تفاصيل في هذه البطاقة بعد.',
+  pk_nudge: 'لم تضف بطاقات منتجات بعد. يشرح الموظفون منتجاتك أفضل عندما تتوفر لديهم.'
+});
+Object.assign(window.I18N.en, {
   login_h: 'Team sign in', login_h_m: 'Merchant portal', login_sub_m: 'AL Amine Confirmation · sign in to see your orders', pw_force_h: 'Choose your own password', pw_force_p: 'For security, replace the temporary password you were given before you continue. Use 10 or more characters.', login_email: 'Email or username', srv_down_h: 'The server is not responding.', srv_down_p: 'Sign-in will fail until it is fixed. Check that the database link (DATABASE_URL) is set in Netlify and redeploy. This address should say ok:', login_pw: 'Password', login_btn: 'Sign in', login_err: 'Wrong email or password.', login_many: 'Too many attempts. Try again in 15 minutes.',
   login_sub: 'AL Amine Confirmation', logout: 'Sign out', pw_change: 'Password', pw_h: 'Change password', pw_cur: 'Current password', pw_new: 'New password (10+ characters)', pw_ok: 'Password changed.', pw_bad: 'Check the current password; the new one needs 10+ characters.',
   role_merchant: 'Merchant', tab_mydash: 'My dashboard', m_integr: 'Connections', srv_use_accounts: 'Team members are managed under Settings > Accounts.',
@@ -1161,7 +1195,7 @@ var lang = 'ar';
 try { var _sl = localStorage.getItem('amc-lang'); if (_sl === 'en' || _sl === 'ar') lang = _sl; } catch (e) {}
 
 var S = {
-  merchants: {}, orders: {}, invoices: {}, payments: {}, disputes: {}, staff: {}, names: {},
+  merchants: {}, orders: {}, invoices: {}, payments: {}, disputes: {}, products: {}, staff: {}, names: {},
   cfg: Object.assign({}, L.DEFAULT_CFG), uid: null, isOwner: false, isStaff: false,
   ver: 0, demo: false, noaccess: false, db: null, loaded: {}, ready: false, DL: null
 };
@@ -1268,7 +1302,7 @@ function memDb() {
 }
 
 /* ---- data layer ---- */
-var COLS = ['merchants', 'orders', 'invoices', 'payments', 'disputes', 'staff'];
+var COLS = ['merchants', 'orders', 'invoices', 'payments', 'disputes', 'products', 'staff'];
 function onDbError(e) {
   console.error(e);
   if (e && e.code === 'revoked') { S.noaccess = true; renderAll(); }
@@ -1355,6 +1389,9 @@ function demoDocs() {
   d.payments.forEach(function (x) { docs.push(['payments/' + x.id, x]); });
   d.disputes.forEach(function (x) { docs.push(['disputes/' + x.id, x]); });
   d.staff.forEach(function (x) { docs.push(['staff/' + x.id, x]); });
+  [{ id: 'demo_k1', merchantId: 'demo_m1', name: 'Electric kettle', price: '3200', summary: 'Stainless steel 1.7 L electric kettle with automatic shut-off.', benefits: 'Boils in about 4 minutes\nAutomatic shut-off when empty\nEasy to clean wide opening', variants: 'One size, silver', usage: 'In the box: kettle, power base, user guide.', policy: 'Delivered in 2 to 5 days. Payment on delivery. 6 month warranty.', faq: 'Is it safe for plastic taste? | The inside is stainless steel, no plastic touches the water.\nCan I use it on a gas stove? | No, it works only on its electric base.', dont: 'Do not promise delivery on a fixed day.' },
+   { id: 'demo_k2', merchantId: 'demo_m2', name: 'Wireless earbuds', price: '3900', aliases: 'earbuds, airpods', summary: 'Bluetooth earbuds with a charging case.', benefits: 'Up to 5 hours per charge\nCharging case adds 3 more charges', variants: 'Black or white', faq: 'Do they work with iPhone and Android? | Yes, both.', dont: 'Do not say they are original AirPods.' }
+  ].forEach(function (x) { x.demo = true; x.active = true; x.createdAt = Date.now(); docs.push(['products/' + x.id, x]); });
   return docs.map(function (p) { var data = Object.assign({}, p[1]); delete data.id; return [p[0], data]; });
 }
 function loadDemo() {
@@ -1375,8 +1412,8 @@ function hasDemo() { return COLS.some(function (c) { return vals(S[c]).some(func
 /* ---- render infrastructure ---- */
 var VIEWS = {}, POST = {};
 function tabsList() {
-  if (S.role === 'merchant') return ['merchants', 'orders', 'disputes'];
-  var a = ['overview', 'team', 'orders', 'queue', 'merchants', 'delivery', 'billing', 'disputes'];
+  if (S.role === 'merchant') return ['merchants', 'orders', 'products', 'disputes'];
+  var a = ['overview', 'team', 'orders', 'queue', 'merchants', 'products', 'delivery', 'billing', 'disputes'];
   if (S.isOwner) a.push('activity', 'settings');
   return a;
 }
@@ -1729,6 +1766,7 @@ function queueCard(o) {
     '<div class="fact"><span class="l">' + T('f_wilaya') + '</span><span class="v">' + esc(wname(o.wilaya)) + (o.commune ? ' · ' + esc(o.commune) : '') + '</span></div>' +
     '<div class="fact"><span class="l">' + T('f_address') + '</span><span class="v">' + esc(o.address || '-') + '</span></div>' +
     '<div class="fact"><span class="l">' + T('f_dtype') + '</span><span class="v">' + T(o.dtype === 'stopdesk' ? 'dt_stopdesk' : 'dt_home') + '</span></div></div>';
+  h += pkBlock(o, started);
   if (started) {
     h += '<div class="phone-box"><span class="p num">' + esc(L.fmtPhone(o.phone)) + '</span>' +
       '<button class="btn line sm" type="button" data-act="copyText" data-text="' + esc(o.phone) + '">' + T('copy') + '</button>' +
@@ -1813,7 +1851,7 @@ function merchantDash(id) {
     '<div class="filters">' + rangeSelect() + (mer ? '' : '<a class="btn line" target="_blank" rel="noopener" href="' + esc(waLink(m.phone, summaryText(m))) + '">' + T('m_share') + '</a>') +
     (mer ? '' : '<button class="btn line" type="button" data-act="mCarrierCsv" data-id="' + esc(id) + '">' + T('m_carrier_csv') + '</button>') +
     '<button class="btn line" type="button" data-act="mExport" data-id="' + esc(id) + '">' + T('m_export') + '</button></div></div>';
-  var h = head + (mer ? '' : '<div class="note">' + T('m_view_note') + '</div>') + referralNote(m) + trialNote(m) + dashBody(id) + weeklyCard(id) + channelsCard(id);
+  var h = head + (mer ? '' : '<div class="note">' + T('m_view_note') + '</div>') + referralNote(m) + trialNote(m) + pkNudge(id) + dashBody(id) + weeklyCard(id) + channelsCard(id);
   h += '<div class="card"><h2>' + T('m_statements') + '</h2><p class="muted small" style="margin-bottom:10px">' + T('b_rule', { d: S.cfg.returnDays, f: m.fee }) + '</p>' + invoiceTable(b.invoices.slice(), false) + '</div>';
   h += '<div class="card"><h2>' + T('m_recent') + '</h2>' + (mine.length ? '<div class="tbl-wrap"><table><thead><tr><th>' + T('col_created') + '</th><th>' + T('col_customer') + '</th><th>' + T('col_wilaya') + '</th><th class="r">' + T('col_total') + '</th><th>' + T('col_conf') + '</th><th>' + T('col_delivery') + '</th></tr></thead><tbody>' +
     mine.slice(0, 15).map(function (o) { return '<tr class="click" data-act="openOrder" data-id="' + esc(o.id) + '"><td>' + esc(fmtD(o.createdAt)) + '</td><td><b>' + esc(o.customer) + '</b><div class="cell-sub">' + esc(o.product) + '</div></td><td>' + esc(wname(o.wilaya)) + '</td><td class="r">' + money(o.total) + '</td><td>' + bConf(o.conf) + '</td><td>' + bDs(o) + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<p class="muted">' + T('no_orders') + '</p>') + '</div>';
@@ -2023,6 +2061,7 @@ function orderDrawerHTML(o) {
   var m = S.merchants[o.merchantId] || {}, inv = o.invoiceId && S.invoices[o.invoiceId];
   var h = '<div class="dhead"><div><h2>' + esc(o.customer) + '</h2><div class="muted small">' + esc(m.businessName || '-') + (o.ref ? ' · ' + esc(o.ref) : '') + '</div></div><button class="btn line sm" type="button" data-act="closeDrawer">' + T('close') + '</button></div>';
   h += '<div class="flags">' + bConf(o.conf) + bDs(o) + flagsHTML(o) + '</div>';
+  h += '<div class="sec">' + pkBlock(o, false) + '</div>';
   h += '<div class="sec"><h3>' + T('d_details') + '</h3><div class="form-grid">' +
     fld('od-customer', 'f_customer', o.customer) + fld('od-phone', 'f_phone', o.phone, { cls: 'ltrin' }) +
     sel('od-wilaya', 'f_wilaya', wilayaItems(), o.wilaya) + fld('od-commune', 'f_commune', o.commune) +
@@ -2056,6 +2095,88 @@ ACT.openOrder = function (el) { var o = S.orders[el.getAttribute('data-id')]; if
 ACT.closeDrawer = closeDrawer;
 ACT.closeModal = closeModal;
 ACT.closeModalWrap = closeModal;
+
+/* ---- product knowledge: one sheet per product, written by the merchant, read by confirmers during the call ---- */
+function pkList(mid) { return vals(S.products || {}).filter(function (p) { return !mid || p.merchantId === mid; }); }
+function pkSplit(s) { return String(s || '').split(/[\n,;،]+/).map(function (x) { return x.trim(); }).filter(Boolean); }
+function pkFor(o) {
+  var key = L.fold(o.product || '');
+  if (key.length < 2) return null;
+  var best = null, bs = 0;
+  pkList(o.merchantId).forEach(function (p) {
+    if (p.active === false) return;
+    [p.name].concat(pkSplit(p.aliases)).forEach(function (nm0) {
+      var k = L.fold(nm0); if (k.length < 2) return;
+      var sc = k === key ? 3 : (k.length >= 3 && (key.indexOf(k) >= 0 || (key.length >= 3 && k.indexOf(key) >= 0)) ? 2 : 0);
+      if (sc > bs) { bs = sc; best = p; }
+    });
+  });
+  return best;
+}
+function pkFaq(s) {
+  return String(s || '').split('\n').map(function (l) { var i = l.indexOf('|'); return i < 0 ? { q: l.trim(), a: '' } : { q: l.slice(0, i).trim(), a: l.slice(i + 1).trim() }; }).filter(function (x) { return x.q; });
+}
+function pkSheet(p) {
+  var h = '', row = function (k, body) { return body ? '<div class="pk-r"><h4>' + T(k) + '</h4>' + body + '</div>' : ''; };
+  var para = function (s) { return s ? '<p>' + esc(s).replace(/\n/g, '<br>') + '</p>' : ''; };
+  var list = function (s) { var a = String(s || '').split('\n').map(function (x) { return x.trim(); }).filter(Boolean); return a.length ? '<ul>' + a.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : ''; };
+  h += row('pk_summary', para(p.summary)) + row('pk_benefits', list(p.benefits)) + row('pk_variants', para(p.variants)) + row('pk_usage', para(p.usage)) + row('pk_policy', para(p.policy));
+  var fq = pkFaq(p.faq);
+  h += row('pk_faq', fq.length ? '<dl>' + fq.map(function (x) { return '<dt>' + esc(x.q) + '</dt><dd>' + (esc(x.a) || '—') + '</dd>'; }).join('') + '</dl>' : '');
+  if (p.dont) h += '<div class="pk-dont"><h4>' + T('pk_dont') + '</h4>' + para(p.dont) + '</div>';
+  return h || '<p class="muted small">' + T('pk_blank') + '</p>';
+}
+function pkBlock(o, open) {
+  var p = pkFor(o);
+  if (!p) return '<p class="muted small pk-none">' + T('pk_nosheet') + '</p>';
+  return '<details class="pk"' + (open ? ' open' : '') + '><summary>' + T('pk_sheet') + ' · <b>' + esc(p.name) + '</b>' + (p.price ? ' · <span class="num">' + esc(p.price) + '</span> ' + T('da') : '') + '</summary>' + pkSheet(p) + '</details>';
+}
+VIEWS.products = function () {
+  var mer = S.role === 'merchant', can = mer || S.isOwner, q = L.fold(ui.pq || '');
+  var list = pkList(mer ? S.merchantId : ui.pm).filter(function (p) { return !q || L.fold([p.name, p.aliases, p.summary].join(' ')).indexOf(q) >= 0; })
+    .sort(function (a, b) { return String(a.name).localeCompare(String(b.name)); });
+  var h = '<div class="page-h"><h1>' + T('pk_title') + '</h1>' + (can ? '<button class="btn" type="button" data-act="pkNew">+ ' + T('pk_add') + '</button>' : '') + '</div>' +
+    '<div class="note">' + T(mer ? 'pk_intro_m' : 'pk_intro_t') + '</div>' +
+    '<div class="filters"><div class="field grow"><label for="f-pq">' + T('f_search') + '</label><input id="f-pq" data-ui="pq" type="search" value="' + esc(ui.pq || '') + '" placeholder="' + esc(t('pk_search_ph')) + '"></div>' +
+    (mer ? '' : '<div class="field"><label for="f-pm">' + T('f_merchant') + '</label><select id="f-pm" data-ui="pm"><option value="">' + T('all') + '</option>' + opts(merchantItems(), ui.pm || '') + '</select></div>') + '</div>';
+  if (!list.length) return h + '<div class="card empty"><p>' + T(can ? 'pk_empty_m' : 'pk_empty_t') + '</p></div>';
+  return h + list.map(function (p) {
+    return '<details class="card pkcard"><summary><span class="pk-t"><b>' + esc(p.name) + '</b>' + (mer ? '' : ' <span class="muted small">' + esc(mname(p.merchantId)) + '</span>') + '</span>' +
+      (p.price ? '<span class="num">' + esc(p.price) + ' ' + T('da') + '</span>' : '') + (p.active === false ? '<span class="bdg mute">' + T('pk_off') + '</span>' : '<span class="bdg ok">' + T('pk_on') + '</span>') + '</summary>' +
+      pkSheet(p) + (p.aliases ? '<p class="muted small">' + T('pk_aliases') + ': ' + esc(p.aliases) + '</p>' : '') +
+      (can ? '<div class="acts" style="margin-top:12px"><button class="btn line sm" type="button" data-act="pkEdit" data-id="' + esc(p.id) + '">' + T('edit') + '</button>' +
+        '<button class="btn line sm" type="button" data-act="pkToggle" data-id="' + esc(p.id) + '">' + T(p.active === false ? 'pk_enable' : 'pk_disable') + '</button>' +
+        '<button class="btn red sm" type="button" data-act="pkDel" data-id="' + esc(p.id) + '">' + T('pk_delete') + '</button></div>' : '') + '</details>';
+  }).join('');
+};
+function pkForm(p) {
+  var mer = S.role === 'merchant', ta = function (id, k, val, hint) { return '<div class="field wide"><label for="' + id + '">' + T(k) + '</label><textarea id="' + id + '" rows="3" maxlength="4000">' + esc(val || '') + '</textarea>' + (hint ? '<span class="small muted">' + T(hint) + '</span>' : '') + '</div>'; };
+  p = p || { active: true };
+  return '<h2>' + T(p.id ? 'pk_edit' : 'pk_add') + '</h2><div class="form-grid">' +
+    (mer ? '' : sel('pk-m', 'f_merchant', merchantItems(), p.merchantId || ui.pm || (merchantItems()[0] || [''])[0], true)) +
+    fld('pk-name', 'pk_name', p.name || '', { wide: true }) + fld('pk-price', 'pk_price', p.price || '', { cls: 'ltrin' }) + fld('pk-aliases', 'pk_aliases', p.aliases || '') +
+    ta('pk-summary', 'pk_summary', p.summary) + ta('pk-benefits', 'pk_benefits', p.benefits, 'pk_h_lines') + ta('pk-variants', 'pk_variants', p.variants) + ta('pk-usage', 'pk_usage', p.usage) +
+    ta('pk-policy', 'pk_policy', p.policy) + ta('pk-faq', 'pk_faq', p.faq, 'pk_h_faq') + ta('pk-dont', 'pk_dont', p.dont, 'pk_h_dont') +
+    '<label class="check wide"><input id="pk-active" type="checkbox"' + (p.active === false ? '' : ' checked') + '> ' + T('pk_active') + '</label></div>' +
+    '<div class="acts"><button class="btn line" type="button" data-act="closeModal">' + T('cancel') + '</button><button class="btn" type="button" data-act="pkSave" data-id="' + esc(p.id || '') + '">' + T('save') + '</button></div>';
+}
+function pkNudge(mid) {
+  if (S.role !== 'merchant' || pkList(mid).length || !S.loaded.products) return '';
+  return '<div class="note">' + T('pk_nudge') + ' <button class="btn line sm" type="button" data-act="tab" data-id="products">' + T('pk_add') + '</button></div>';
+}
+ACT.pkNew = function () { if (S.role !== 'merchant' && !S.isOwner) return; openModal(pkForm(null)); };
+ACT.pkEdit = function (el) { var p = S.products[el.getAttribute('data-id')]; if (p) openModal(pkForm(p)); };
+ACT.pkSave = function (el) {
+  var id = el.getAttribute('data-id'), old = id && S.products[id], mer = S.role === 'merchant', mid = mer ? S.merchantId : v('pk-m'), name = v('pk-name').trim();
+  if (name.length < 2) return toast(t('e_name'), true);
+  if (!mid) return toast(t('e_merchant'), true);
+  var d = { merchantId: mid, name: name, price: v('pk-price').trim(), aliases: v('pk-aliases').trim(), summary: v('pk-summary').trim(), benefits: v('pk-benefits').trim(), variants: v('pk-variants').trim(),
+    usage: v('pk-usage').trim(), policy: v('pk-policy').trim(), faq: v('pk-faq').trim(), dont: v('pk-dont').trim(), active: $('#pk-active').checked };
+  if (old && old.createdAt) d.createdAt = old.createdAt;
+  wSet('products/' + (id || newId('products')), d).then(function () { closeModal(); toast(t('saved_ok')); });
+};
+ACT.pkToggle = function (el) { var id = el.getAttribute('data-id'), p = S.products[id]; if (p) wUpd('products/' + id, { active: p.active === false }).then(function () { toast(t('saved_ok')); }); };
+ACT.pkDel = function (el) { var id = el.getAttribute('data-id'), p = S.products[id]; if (p && window.confirm(t('pk_del_q', { n: p.name }))) wDel('products/' + id).then(function () { toast(t('saved_ok')); }); };
 function reopenOrder(id) { if ($('#drawer-root .drawer') && S.orders[id]) openDrawer(orderDrawerHTML(S.orders[id])); }
 function readOrderFields(prefix) {
   return {
@@ -3017,7 +3138,7 @@ function backupCard() {
     '<p class="small muted">' + T('bk_secret') + '</p>' + (rows ? '<ul>' + rows + '</ul>' : '<p class="muted small">' + T('bk_none') + '</p>') + '</div>';
 }
 ACT.bkDownload = function () {
-  var cols = ['merchants', 'orders', 'invoices', 'payments', 'disputes', 'config', 'secrets', 'users'], out = { v: 1, t: Date.now() };
+  var cols = ['merchants', 'orders', 'invoices', 'payments', 'disputes', 'products', 'config', 'secrets', 'users'], out = { v: 1, t: Date.now() };
   toast(t('bk_working'));
   function page(ci, after) {
     if (ci >= cols.length) { downloadFile('amine-backup-' + L.dayKey(Date.now()) + '.json', JSON.stringify(out)); return; }

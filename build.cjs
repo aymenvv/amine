@@ -1,7 +1,7 @@
 // Runs on Netlify before deploy. Arranges the flat files into the folders Netlify expects and
 // packs the server code (core + logic + seed accounts) into ONE module so nothing can go missing.
 const fs = require('fs'), path = require('path');
-const pub = ['index.html', 'app.html', 'terms.html', 'privacy.html', '404.html', 'robots.txt', 'og.jpg', 'logo-zr.webp', 'logo-yalidine.webp', 'logo-noest.webp', 'logo-maystro.webp'];
+const pub = ['index.html', 'app.html', 'terms.html', 'privacy.html', '404.html', 'robots.txt', 'og.jpg', 'logo-zr.webp', 'logo-yalidine.webp', 'logo-noest.webp', 'logo-maystro.webp', 'hero-console-ar.webp', 'hero-console-en.webp'];
 fs.mkdirSync('public', { recursive: true }); fs.mkdirSync('netlify/functions/lib', { recursive: true });
 pub.forEach(f => fs.copyFileSync(f, path.join('public', f)));
 // SYNTAX GUARD: stop the deploy if the landing page script has a typo (a broken script shows a blank page).
