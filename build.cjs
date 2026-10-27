@@ -1,7 +1,7 @@
 // Runs on Netlify before deploy. Arranges the flat files into the folders Netlify expects and
 // packs the server code (core + logic + seed accounts) into ONE module so nothing can go missing.
 const fs = require('fs'), path = require('path');
-const pub = ['index.html', 'app.html', 'terms.html', 'privacy.html', '404.html', 'robots.txt', 'og.jpg', 'logo-zr.webp', 'logo-yalidine.webp', 'logo-noest.webp', 'logo-maystro.webp', 'hero-console-ar.webp', 'hero-console-en.webp', 'favicon.ico', 'apple-touch-icon.png'];
+const pub = ['index.html', 'app.html', 'terms.html', 'privacy.html', '404.html', 'thanks.html', 'robots.txt', 'og.jpg', 'logo-zr.webp', 'logo-yalidine.webp', 'logo-noest.webp', 'logo-maystro.webp', 'hero-merchant-ar.webp', 'hero-merchant-en.webp', 'hero-phone-ar.webp', 'hero-phone-en.webp', 'hero-bg-dashboard.webp', 'favicon.ico', 'apple-touch-icon.png'];
 fs.mkdirSync('public', { recursive: true }); fs.mkdirSync('netlify/functions/lib', { recursive: true });
 pub.forEach(f => fs.copyFileSync(f, path.join('public', f)));
 // SYNTAX GUARD: stop the deploy if the landing page script has a typo (a broken script shows a blank page).
@@ -83,7 +83,7 @@ const SITE = String(process.env.SITE_URL || process.env.URL || 'https://sparklin
 const alt = LANGS.map(k => '<xhtml:link rel="alternate" hreflang="' + k + '" href="' + SITE + '/' + META[k].path + '"/>').join('') + '<xhtml:link rel="alternate" hreflang="x-default" href="' + SITE + '/"/>';
 const urls = LANGS.map(k => '  <url><loc>' + SITE + '/' + META[k].path + '</loc>' + alt + '</url>').concat(ARTICLES.map(a => '  <url><loc>' + SITE + '/fr/' + a.slug + '/</loc></url>')).concat(['/terms.html', '/privacy.html'].map(u => '  <url><loc>' + SITE + u + '</loc></url>'));
 fs.writeFileSync(path.join('public', 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + urls.join('\n') + '\n</urlset>\n');
-fs.writeFileSync(path.join('public', 'robots.txt'), 'User-agent: *\nAllow: /\nDisallow: /app\nDisallow: /merchant\nDisallow: /api/\nDisallow: /f/\nDisallow: /c/\nDisallow: /webhooks/\n\nSitemap: ' + SITE + '/sitemap.xml\n');
+fs.writeFileSync(path.join('public', 'robots.txt'), 'User-agent: *\nAllow: /\nDisallow: /app\nDisallow: /merchant\nDisallow: /thanks\nDisallow: /api/\nDisallow: /f/\nDisallow: /c/\nDisallow: /webhooks/\n\nSitemap: ' + SITE + '/sitemap.xml\n');
 console.log('site origin:', SITE);
 
 // Optional measurement: Search Console verification tag and Google Analytics 4 (loaded only after the visitor accepts).
@@ -100,6 +100,24 @@ const googleTag = `<!-- Google tag (gtag.js) -->
 
   gtag('config', '${GA_ID}');
 </script>`;
+const META_ID = /^[0-9]{10,20}$/.test(process.env.META_PIXEL_ID || '') ? process.env.META_PIXEL_ID : '2120574422161190';
+const metaPixel = `<!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '${META_ID}');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=${META_ID}&ev=PageView&noscript=1"
+/></noscript>
+<!-- End Meta Pixel Code -->`;
 // custom events reuse the page's gtag(); nothing is loaded twice
 const eventsSnippet = `<script>(function(){var w=window,last={};function ev(n,p){if(typeof w.gtag!=='function')return;var now=Date.now();if(last[n]&&now-last[n]<1000)return;last[n]=now;w.gtag('event',n,p||{})}
 w.addEventListener('alamine:event',function(e){ev(e.detail.name,e.detail.params)});
@@ -108,11 +126,11 @@ document.addEventListener('focusin',function(e){var f=e.target.closest&&e.target
 })();</script>`;
 const iconLinks = '<link rel="icon" href="/favicon.ico" sizes="any"><link rel="apple-touch-icon" href="/apple-touch-icon.png">';
 const gscMeta = iconLinks + (GSC ? '<meta name="google-site-verification" content="' + GSC + '">' : '');
-['index.html', 'fr/index.html', 'en/index.html', 'app.html', '404.html', 'terms.html', 'privacy.html', ...ARTICLES.map(a => 'fr/' + a.slug + '/index.html')].forEach(f => {
+['index.html', 'fr/index.html', 'en/index.html', 'app.html', '404.html', 'thanks.html', 'terms.html', 'privacy.html', ...ARTICLES.map(a => 'fr/' + a.slug + '/index.html')].forEach(f => {
   const p = path.join('public', f); let h = fs.readFileSync(p, 'utf8');
   if (h.includes('googletagmanager.com/gtag/js')) return; // never add a second tag
   if (f === 'app.html') h = h.replace('<!doctype html>', '<!doctype html>\n' + googleTag + '\n'); // the console file has no literal <head>; the browser puts the tag in the head it creates
-  else h = h.replace('<head>', '<head>\n' + googleTag + '\n').replace('</head>', gscMeta + eventsSnippet + '\n</head>');
+  else h = h.replace('<head>', '<head>\n' + googleTag + '\n' + metaPixel + '\n').replace('</head>', gscMeta + eventsSnippet + '\n</head>');
   fs.writeFileSync(p, h);
 });
 console.log('measurement: Google tag ' + GA_ID, '|', GSC ? 'Search Console tag on' : 'Search Console tag off (set GSC_TOKEN)');
