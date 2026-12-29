@@ -747,6 +747,15 @@ async function route(req) {
     if ((req.body || '').length > 80000) throw httpErr(413, 'too_large');
     await write(u, op, col, id, op === 'delete' ? null : readJson(req.body)); return J(200, { ok: true });
   }
+  if (p === '/api/merchant/sheet' && m === 'POST') { // merchant self-service: link/update their OWN Google Sheet only, never any other merchant field
+    if (u.role !== 'merchant') throw httpErr(403, 'forbidden');
+    const b = readJson(req.body), sheet = String(b.sheetUrl || '').trim().slice(0, 500), existing = !!b.sheetImportExisting;
+    const cur = (await getDoc('merchants', u.mid)) || {};
+    const upd = { sheetUrl: sheet, sheetImportExisting: existing };
+    if (sheet !== (cur.sheetUrl || '')) upd.sheetRows = { __delete__: true };
+    await patchDoc('merchants', u.mid, upd);
+    return J(200, { ok: true });
+  }
   if ((mm = p.match(/^\/api\/sync\/sheet\/([\w-]+)$/)) && m === 'POST') {
     if (u.role === 'merchant' && u.mid !== mm[1]) throw httpErr(403, 'forbidden');
     return J(200, await syncSheet(mm[1]));

@@ -190,6 +190,9 @@ html[dir="rtl"] .drawer{animation-name:slideR}
   .donut circle[stroke-dasharray]{animation:dIn .8s ease both}@keyframes dIn{from{stroke-width:0;opacity:0}}
   .tab,.btn{transition:background .2s,color .2s,transform .15s}.btn:active{transform:scale(.97)}
   .toast{animation:vin .25s ease both}
+  /* background data refreshes re-render #view without a real navigation: skip the entrance animation then so the page doesn't flash/blink every poll */
+  #view.noanim>*{animation:none}
+  #view.noanim .donut circle[stroke-dasharray]{animation:none}
 }
 @media (max-width:560px){
   #tabs,.tabs{overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch;scrollbar-width:none}.tab{flex:none}
@@ -821,7 +824,7 @@ en: {
   fl_blocked: 'Blocked number', fl_dup24: 'Duplicate in 24h', fl_badphone: 'Invalid phone', fl_returner: 'Repeat returner', fl_overnight: 'Overnight',
   car_zr: 'ZR Express', car_yalidine: 'Yalidine', car_other: 'Other carrier',
   vf_carrier: 'Carrier confirmed', vf_admin: 'Approved by owner', vf_merchant: 'Merchant says delivered', unverified: 'Unverified',
-  ov_period: 'Period', r7: 'Last 7 days', r30: 'Last 30 days', rall: 'All time', all_merchants: 'All merchants',
+  ov_period: 'Period', r7: 'Last 7 days', r30: 'Last 30 days', rall: 'All time', r_today: 'Today', r_yesterday: 'Yesterday', r_custom: 'Custom day', r_pick_day: 'Pick a day', all_merchants: 'All merchants',
   k_received: 'Received', k_confirmed: 'Confirmed', k_canceled: 'Canceled', k_noanswer: 'No answer / unreachable', k_shipped: 'In delivery',
   k_delivered: 'Delivered', k_returned: 'Returned', k_confrate: 'Confirmation rate', k_delrate: 'Delivery rate', k_billable: 'Billable now', k_balance: 'Unpaid balance',
   k_confrate_n: 'confirmed ÷ received', k_delrate_n: 'delivered ÷ confirmed', k_pending: 'Waiting for a call',
@@ -846,7 +849,7 @@ en: {
   src_carrier: 'Carrier confirmed it', src_merchant: 'Merchant says so', src_admin: 'I checked it myself',
   ev_created: 'Order created', ev_edit: 'Edited {x}', ev_status: 'Status {a} → {b}', ev_delivery: 'Delivery {a} → {b}', ev_assign: 'Assigned', ev_callstart: 'Call started (phone viewed)',
   ev_verify: 'Delivery approved by owner', ev_invoice: 'Added to statement {a}', ev_credit: 'Credit note issued', ev_anon: 'Customer details anonymized', ev_dispute: 'Dispute: {a}',
-  imp_title: 'Import orders from CSV', imp_for: 'Import for merchant', imp_pick: 'Choose a CSV file', imp_paste: 'Or paste CSV text', imp_tpl: 'Download template',
+  imp_title: 'Import orders from CSV', imp_for: 'Import for merchant', imp_pick: 'Choose a CSV file', imp_paste: 'Or paste CSV text', imp_tpl: 'Download template', imp_or_csv: 'Or import orders from a CSV file below:',
   imp_hint: 'In Excel or Google Sheets, save as CSV (UTF-8) first. Comma and semicolon both work. The first row must hold the column names.',
   imp_map: 'Match your columns', imp_skip: '— skip —', imp_preview: 'Check', imp_summary: '{ok} ready, {bad} with errors, {dup} already imported',
   imp_go: 'Import {n} orders', imp_errors: 'Rows with errors', imp_row: 'Row {n}', imp_done: 'Imported {n} orders', imp_working: 'Importing… {n} of {t}', imp_none: 'No rows found in this file.',
@@ -921,7 +924,7 @@ ar: {
   fl_blocked: 'رقم محظور', fl_dup24: 'مكرر خلال 24 ساعة', fl_badphone: 'رقم غير صالح', fl_returner: 'كثير الإرجاع', fl_overnight: 'وصل بعد الدوام',
   car_zr: 'ZR Express', car_yalidine: 'Yalidine', car_other: 'شركة أخرى',
   vf_carrier: 'مؤكد من الناقل', vf_admin: 'اعتمده المالك', vf_merchant: 'التاجر يقول إنه سُلّم', unverified: 'غير مؤكد',
-  ov_period: 'الفترة', r7: 'آخر 7 أيام', r30: 'آخر 30 يومًا', rall: 'كل المدة', all_merchants: 'كل التجّار',
+  ov_period: 'الفترة', r7: 'آخر 7 أيام', r30: 'آخر 30 يومًا', rall: 'كل المدة', r_today: 'اليوم', r_yesterday: 'أمس', r_custom: 'يوم محدد', r_pick_day: 'اختر يومًا', all_merchants: 'كل التجّار',
   k_received: 'المستلمة', k_confirmed: 'المؤكدة', k_canceled: 'الملغاة', k_noanswer: 'لا يرد / تعذّر الوصول', k_shipped: 'قيد التوصيل',
   k_delivered: 'المسلّمة', k_returned: 'المرتجعة', k_confrate: 'نسبة التأكيد', k_delrate: 'نسبة التسليم', k_billable: 'قابل للفوترة الآن', k_balance: 'رصيد غير مدفوع',
   k_confrate_n: 'المؤكدة ÷ المستلمة', k_delrate_n: 'المسلّمة ÷ المؤكدة', k_pending: 'بانتظار الاتصال',
@@ -946,7 +949,7 @@ ar: {
   src_carrier: 'أكدتها شركة التوصيل', src_merchant: 'التاجر يقول ذلك', src_admin: 'تحققت بنفسي',
   ev_created: 'تم إنشاء الطلب', ev_edit: 'تعديل: {x}', ev_status: 'الحالة {a} ← {b}', ev_delivery: 'التوصيل {a} ← {b}', ev_assign: 'تم الإسناد', ev_callstart: 'بدأت المكالمة (عُرض الرقم)',
   ev_verify: 'اعتمد المالك التسليم', ev_invoice: 'أُضيف إلى الكشف {a}', ev_credit: 'صدر إشعار دائن', ev_anon: 'تم إخفاء بيانات الزبون', ev_dispute: 'اعتراض: {a}',
-  imp_title: 'استيراد الطلبات من CSV', imp_for: 'الاستيراد للتاجر', imp_pick: 'اختر ملف CSV', imp_paste: 'أو الصق نص CSV', imp_tpl: 'تنزيل النموذج',
+  imp_title: 'استيراد الطلبات من CSV', imp_for: 'الاستيراد للتاجر', imp_pick: 'اختر ملف CSV', imp_paste: 'أو الصق نص CSV', imp_tpl: 'تنزيل النموذج', imp_or_csv: 'أو استورد الطلبات من ملف CSV أدناه:',
   imp_hint: 'في Excel أو Google Sheets احفظ الملف بصيغة CSV (UTF-8) أولًا. الفاصلة والفاصلة المنقوطة كلتاهما مقبولتان. يجب أن يحمل السطر الأول أسماء الأعمدة.',
   imp_map: 'طابق أعمدة ملفك', imp_skip: '— تجاهل —', imp_preview: 'فحص', imp_summary: '{ok} جاهز، {bad} فيه أخطاء، {dup} مستورد سابقًا',
   imp_go: 'استيراد {n} طلب', imp_errors: 'الأسطر التي فيها أخطاء', imp_row: 'السطر {n}', imp_done: 'تم استيراد {n} طلب', imp_working: 'جارٍ الاستيراد… {n} من {t}', imp_none: 'لا توجد أسطر في هذا الملف.',
@@ -1475,6 +1478,7 @@ function renderView(keep) {
   var fn = VIEWS[ui.tab] || VIEWS.overview;
   var banner = S.demo ? '<div class="banner">' + T('demo_banner') + '</div>' : '';
   root.innerHTML = banner + fn();
+  root.classList.toggle('noanim', !!keep); /* keep=true means a data refresh / in-place update, not a real navigation: no entrance animation */
   if (saved) restoreInputs(root, saved);
   if (aid) { var el = document.getElementById(aid); if (el) { el.focus(); try { if (ss != null) el.setSelectionRange(ss, ss); } catch (e) {} } }
   if (keep) window.scrollTo(0, sy);
@@ -1650,13 +1654,36 @@ function donutCards(k) {
   var b = [{ label: t('dn_delivered'), n: k.delivered, c: '#1A7F4B' }, { label: t('dn_transit'), n: k.shipped, c: '#6FA3D0' }, { label: t('dn_returned'), n: k.returned, c: '#C2410C' }, { label: t('dn_notyet'), n: notYet, c: '#D6D0E6' }];
   return '<div class="grid2"><div class="card"><h2>' + T('dn_h1') + '</h2>' + donut(a, t('dn_h1')) + '</div><div class="card"><h2>' + T('dn_h2') + '</h2>' + donut(b, t('dn_h2')) + '</div></div>';
 }
+/* ---- shared "which day(s)" filter: 7/30/all rolling windows, plus today/yesterday/any single calendar day ---- */
+function isDayRange(r) { return /^\d{4}-\d{2}-\d{2}$/.test(r || ''); }
+function dayKeyBounds(k) {
+  var p = k.split('-').map(Number), from = L.dayStart(Date.UTC(p[0], p[1] - 1, p[2], 12)); /* noon UTC is always the same local day in Algiers (fixed UTC+1) */
+  return { from: from, to: from + L.DAY };
+}
+function rangeBounds(r, now) {
+  if (r === 'today') { var f = L.dayStart(now); return { from: f, to: f + L.DAY }; }
+  if (r === 'yesterday') { var y = L.dayStart(now) - L.DAY; return { from: y, to: y + L.DAY }; }
+  if (r === 'all') return { from: 0, to: now + 1 };
+  if (isDayRange(r)) return dayKeyBounds(r);
+  return { from: now - (+r || 7) * L.DAY, to: now + 1 };
+}
+/* renders a quick-pick dropdown (today/yesterday/7/30/all) plus a native day-picker, both writing into ui[key] */
+function periodField(key, noAll) {
+  var r = ui[key] || '7', isDay = isDayRange(r);
+  var list = isDay ? [['', t('r_custom') + ': ' + fmtD(dayKeyBounds(r).from)]] : [];
+  list = list.concat([['today', t('r_today')], ['yesterday', t('r_yesterday')], ['7', t(key === 'trange' ? 'tm_7' : 'r7')], ['30', t(key === 'trange' ? 'tm_30' : 'r30')]]);
+  if (!noAll) list.push(['all', t('rall')]);
+  return '<div class="field"><label for="f-' + key + '">' + T('ov_period') + '</label><select id="f-' + key + '" data-ui="' + key + '">' + opts(list, isDay ? '' : r) + '</select></div>' +
+    '<div class="field"><label class="sr" for="f-' + key + 'd">' + T('r_pick_day') + '</label><input id="f-' + key + 'd" type="date" data-ui="' + key + '" value="' + (isDay ? esc(r) : '') + '" max="' + esc(L.dayKey(Date.now())) + '"></div>';
+}
 function dashBody(mid) {
   var now = Date.now(), scope = vals(S.orders).filter(function (o) { return !mid || o.merchantId === mid; });
-  var from = ui.range === 'all' ? 0 : now - (+ui.range) * L.DAY;
-  var list = scope.filter(function (o) { return o.createdAt >= from; });
+  var rb = rangeBounds(ui.range, now), from = rb.from, to = rb.to;
+  var list = scope.filter(function (o) { return o.createdAt >= from && o.createdAt < to; });
   var k = L.kpis(list), ms = mid ? [S.merchants[mid]].filter(Boolean) : vals(S.merchants), billable = 0, balance = 0;
   ms.forEach(function (m) { var b = billingOf(m); billable += b.billableAmount; balance += b.balance; });
-  var days = ui.range === '7' ? 7 : 30;
+  var single = ui.range === 'today' || ui.range === 'yesterday' || isDayRange(ui.range);
+  var days = single ? 7 : (ui.range === '7' ? 7 : 30), chartNow = single ? (to - 1) : now;
   var reasons = L.countBy(list.filter(function (o) { return o.conf === 'canceled'; }), function (o) { return o.cancelReason; })
     .map(function (r) { return { label: t('cr_' + r.k), n: r.n }; });
   var wil = L.countBy(list, function (o) { return o.wilaya; }).slice(0, 6).map(function (r) { return { label: wname(+r.k), n: r.n }; });
@@ -1667,15 +1694,12 @@ function dashBody(mid) {
     kpiCard(t('k_confrate'), pct(k.confRate), 'good', t('k_confrate_n')) + kpiCard(t('k_delrate'), pct(k.delRate), 'good', t('k_delrate_n')) +
     kpiCard(t('k_billable'), money(billable)) + kpiCard(t('k_balance'), money(balance), balance ? 'bad' : '') + '</div>' +
     donutCards(k) +
-    '<div class="grid2"><div class="card"><h2>' + T('ch_perday') + '</h2>' + barChart(L.perDay(scope, days, now)) + '</div>' +
+    '<div class="grid2"><div class="card"><h2>' + T('ch_perday') + '</h2>' + barChart(L.perDay(scope, days, chartNow)) + '</div>' +
     '<div class="card"><h2>' + T('ch_status') + '</h2>' + (list.length ? mixHTML(list) : '<p class="muted">' + T('no_wilayas') + '</p>') + '</div>' +
     '<div class="card"><h2>' + T('ch_reasons') + '</h2>' + (reasons.length ? hbars(reasons) : '<p class="muted">' + T('no_reasons') + '</p>') + '</div>' +
     '<div class="card"><h2>' + T('ch_wilayas') + '</h2>' + (wil.length ? hbars(wil) : '<p class="muted">' + T('no_wilayas') + '</p>') + '</div></div>';
 }
-function rangeSelect() {
-  return '<div class="field"><label for="f-range">' + T('ov_period') + '</label><select id="f-range" data-ui="range">' +
-    opts([['7', t('r7')], ['30', t('r30')], ['all', t('rall')]], ui.range) + '</select></div>';
-}
+function rangeSelect() { return periodField('range'); }
 VIEWS.overview = function () {
   if (!vals(S.merchants).length && !vals(S.orders).length) return emptyHTML();
   return '<div class="page-h"><h1>' + T('tab_overview') + '</h1><div class="filters">' + rangeSelect() +
@@ -1850,6 +1874,7 @@ function merchantDash(id) {
   var head = '<div class="page-h"><div>' + (mer ? '' : '<button class="btn line sm" type="button" data-act="mBack">← ' + T('m_back') + '</button>') + '<h1 style="margin-top:8px">' + esc(m.businessName) + ' ' + merchStatusBadge(m) + '</h1><div class="muted small">' + T('m_view_h') + ' · ' + esc(m.ownerName) + ' · <span class="num">' + esc(L.fmtPhone(m.phone)) + '</span></div></div>' +
     '<div class="filters">' + rangeSelect() + (mer ? '' : '<a class="btn line" target="_blank" rel="noopener" href="' + esc(waLink(m.phone, summaryText(m))) + '">' + T('m_share') + '</a>') +
     (mer ? '' : '<button class="btn line" type="button" data-act="mCarrierCsv" data-id="' + esc(id) + '">' + T('m_carrier_csv') + '</button>') +
+    '<button class="btn" type="button" data-act="mImportOpen" data-id="' + esc(id) + '">' + T('o_import') + '</button>' +
     '<button class="btn line" type="button" data-act="mExport" data-id="' + esc(id) + '">' + T('m_export') + '</button></div></div>';
   var h = head + (mer ? '' : '<div class="note">' + T('m_view_note') + '</div>') + referralNote(m) + trialNote(m) + pkNudge(id) + dashBody(id) + weeklyCard(id) + channelsCard(id);
   h += '<div class="card"><h2>' + T('m_statements') + '</h2><p class="muted small" style="margin-bottom:10px">' + T('b_rule', { d: S.cfg.returnDays, f: m.fee }) + '</p>' + invoiceTable(b.invoices.slice(), false) + '</div>';
@@ -2300,9 +2325,20 @@ function impPlan() {
   });
   return plan;
 }
+function mySheetBlock(m) {
+  m = m || {};
+  return '<h3 style="font-size:1rem;margin-top:0">Google Sheets</h3>' +
+    '<div class="field"><label for="im-sheet">' + T('ig_sheet') + '</label><input id="im-sheet" class="ltrin" value="' + esc(m.sheetUrl || '') + '"></div>' +
+    '<p class="muted small">' + T('ig_sheet_hint') + '</p>' +
+    '<label class="check"><input type="checkbox" id="im-sheet-exist"' + (m.sheetImportExisting ? ' checked' : '') + '> ' + T('ig_existing') + '</label>' +
+    (m.lastSync ? '<p class="small muted">' + T('ig_last') + ': ' + esc(fmtD(m.lastSync.t, true)) + (m.lastSync.ok ? '' : ' · ' + T('ig_notpublic')) + '</p>' : '') +
+    '<div class="acts" style="margin:8px 0"><button class="btn line sm" type="button" data-act="mySheetSave">' + T('save') + '</button><button class="btn sm" type="button" data-act="mySheetSync">' + T('ig_sync') + '</button></div>' +
+    '<hr style="border:none;border-top:1px solid var(--soft);margin:4px 0 14px"><p class="muted small">' + T('imp_or_csv') + '</p>';
+}
 function impHTML() {
-  var s = ui.imp;
-  var h = '<h2>' + T('imp_title') + '</h2><div class="field"><label for="im-m">' + T('imp_for') + '</label><select id="im-m" data-change="impM">' + opts(merchantItems(true), s.mid) + '</select></div>' +
+  var s = ui.imp, mer = S.role === 'merchant';
+  var h = '<h2>' + T('imp_title') + '</h2>' +
+    (mer ? mySheetBlock(S.merchants[s.mid]) : '<div class="field"><label for="im-m">' + T('imp_for') + '</label><select id="im-m" data-change="impM">' + opts(merchantItems(true), s.mid) + '</select></div>') +
     '<p class="muted small">' + T('imp_hint') + '</p><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end"><div class="field" style="flex:1 1 220px"><label for="im-file">' + T('imp_pick') + '</label><input id="im-file" type="file" accept=".csv,text/csv,text/plain" data-change="impFile"></div>' +
     '<button class="btn line sm" type="button" data-act="impTpl">' + T('imp_tpl') + '</button></div>' +
     '<div class="field"><label for="im-text">' + T('imp_paste') + '</label><textarea id="im-text" data-change="impText" style="min-height:64px">' + esc(s.text || '') + '</textarea></div>';
@@ -2329,6 +2365,21 @@ ACT.importOpen = function () {
   var ms = merchantItems(true); if (!ms.length) return toast(t('e_merchant'), true);
   ui.imp = { mid: ui.fm && S.merchants[ui.fm] && S.merchants[ui.fm].status === 'active' ? ui.fm : ms[0][0], rows: null, map: {}, text: '' };
   openModal(impHTML());
+};
+ACT.mImportOpen = function (el) { // same import modal, opened from a merchant's own dashboard (or the owner viewing one), pre-selecting that merchant
+  var mid = el.getAttribute('data-id'), ms = merchantItems(true); if (!ms.length) return toast(t('e_merchant'), true);
+  ui.imp = { mid: S.merchants[mid] && S.merchants[mid].status === 'active' ? mid : ms[0][0], rows: null, map: {}, text: '' };
+  openModal(impHTML());
+};
+function mySheetSaveCore() {
+  var sheet = v('im-sheet').trim(), existing = document.getElementById('im-sheet-exist').checked;
+  return apiCall('POST', '/api/merchant/sheet', { sheetUrl: sheet, sheetImportExisting: existing });
+}
+ACT.mySheetSave = function () { mySheetSaveCore().then(function () { toast(t('saved_ok')); dirty(); }, function () { toast(t('ig_err'), true); }); };
+ACT.mySheetSync = function () {
+  mySheetSaveCore().then(function () { return apiCall('POST', '/api/sync/sheet/' + S.merchantId); }).then(function (r) {
+    if (r.ok) { toast(t('ig_synced', { n: r.added || 0, b: r.bad || 0 })); closeModal(); dirty(); } else toast(t(r.error === 'not_public' ? 'ig_notpublic' : 'ig_err'), true);
+  }, function () { toast(t('ig_err'), true); });
 };
 CHG.impM = function (el) { ui.imp.mid = el.value; setModal(impHTML()); };
 CHG.impMap = function (el) { ui.imp.map[el.getAttribute('data-f')] = +el.value; setModal(impHTML()); };
@@ -2995,9 +3046,15 @@ ACT.staffJoin = ACT.staffRemove = function () { toast(t('srv_use_accounts')); };
 
 /* ===== confirmer dashboards ===== */
 var _ta = null;
-function teamFrom() { var n = ui.trange === 'today' ? 1 : (+ui.trange || 7), now = Date.now(); return { from: L.dayStart(now) - (n - 1) * L.DAY, n: n }; }
-function teamAgg(from) {
-  var key = dataVer() + ':' + from;
+function teamFrom() {
+  var r = ui.trange || '7', now = Date.now();
+  if (r === 'today') { var f = L.dayStart(now); return { from: f, to: f + L.DAY, n: 1 }; }
+  if (r === 'yesterday') { var y = L.dayStart(now) - L.DAY; return { from: y, to: y + L.DAY, n: 1 }; }
+  if (isDayRange(r)) { var b = dayKeyBounds(r); return { from: b.from, to: b.to, n: 1 }; }
+  var n = +r || 7; return { from: L.dayStart(now) - (n - 1) * L.DAY, to: now + 1, n: n };
+}
+function teamAgg(from, to) {
+  var key = dataVer() + ':' + from + ':' + to;
   if (_ta && _ta.k === key) return _ta.v;
   var a = {}, now = Date.now();
   function get(u) { return a[u] || (a[u] = { uid: u, calls: 0, confirmed: 0, noanswer: 0, canceled: 0, other: 0, mix: {}, days: {}, delivered: 0, returned: 0, open: 0, due: 0, recent: [] }); }
@@ -3006,13 +3063,13 @@ function teamAgg(from) {
     cs.forEach(function (c) {
       if (!c.by) return;
       if (c.outcome === 'confirmed') { lastConfirmBy = c.by; lastConfirmT = c.t; }
-      if (c.t < from) return;
+      if (c.t < from || c.t >= to) return;
       var s = get(c.by), d = L.dayKey(c.t), dd = s.days[d] || (s.days[d] = { n: 0, c: 0 });
       s.calls++; dd.n++; s.mix[c.outcome] = (s.mix[c.outcome] || 0) + 1;
       if (c.outcome === 'confirmed') { s.confirmed++; dd.c++; } else if (c.outcome === 'noanswer') s.noanswer++; else if (c.outcome === 'canceled') s.canceled++; else s.other++;
       s.recent.push({ t: c.t, o: o, out: c.outcome });
     });
-    if (lastConfirmBy && lastConfirmT >= from) { var s2 = get(lastConfirmBy); if (o.dstat === 'delivered') s2.delivered++; else if (o.dstat === 'returned') s2.returned++; if (o.upsold && o.conf === 'confirmed') s2.upsold = (s2.upsold || 0) + 1; }
+    if (lastConfirmBy && lastConfirmT >= from && lastConfirmT < to) { var s2 = get(lastConfirmBy); if (o.dstat === 'delivered') s2.delivered++; else if (o.dstat === 'returned') s2.returned++; if (o.upsold && o.conf === 'confirmed') s2.upsold = (s2.upsold || 0) + 1; }
     if (o.assignedTo && L.OPEN_CONF.indexOf(o.conf) >= 0) { var s3 = get(o.assignedTo); s3.open++; if ((o.nextCall || 0) <= now && (S.merchants[o.merchantId] || {}).status === 'active') s3.due++; }
   });
   Object.keys(a).forEach(function (u) { a[u].recent.sort(function (x, y) { return y.t - x.t; }); });
@@ -3020,13 +3077,11 @@ function teamAgg(from) {
 }
 function tmRate(s) { var ans = s.calls - s.noanswer; return ans > 0 ? s.confirmed / ans : 0; }
 function tmQuality(s) { var d = s.delivered + s.returned; return d > 0 ? s.delivered / d : null; }
-function tmRange() {
-  return '<div class="field"><label for="f-tr">' + T('ov_period') + '</label><select id="f-tr" data-ui="trange">' + opts([['today', t('tm_today')], ['7', t('tm_7')], ['30', t('tm_30')]], ui.trange) + '</select></div>';
-}
+function tmRange() { return periodField('trange', true); }
 function confDash(uid) {
-  var r = teamFrom(), all = teamAgg(r.from), s = all[uid] || { uid: uid, calls: 0, confirmed: 0, noanswer: 0, canceled: 0, other: 0, mix: {}, days: {}, delivered: 0, returned: 0, open: 0, due: 0, recent: [] };
-  var q = tmQuality(s), days = [], i, now = Date.now(), n = Math.max(7, r.n);
-  for (i = n - 1; i >= 0; i--) { var k = L.dayKey(now - i * L.DAY), d = s.days[k] || { n: 0, c: 0 }; days.push({ k: k, n: d.n, c: d.c }); }
+  var r = teamFrom(), all = teamAgg(r.from, r.to), s = all[uid] || { uid: uid, calls: 0, confirmed: 0, noanswer: 0, canceled: 0, other: 0, mix: {}, days: {}, delivered: 0, returned: 0, open: 0, due: 0, recent: [] };
+  var q = tmQuality(s), days = [], i, now = Date.now(), n = r.n === 1 ? 7 : Math.max(7, r.n), chartEnd = r.n === 1 ? (r.to - 1) : now;
+  for (i = n - 1; i >= 0; i--) { var k = L.dayKey(chartEnd - i * L.DAY), d = s.days[k] || { n: 0, c: 0 }; days.push({ k: k, n: d.n, c: d.c }); }
   var mix = Object.keys(s.mix).map(function (k2) { return { label: t('conf_' + k2), n: s.mix[k2] }; }).sort(function (x, y) { return y.n - x.n; });
   var owner = S.isOwner && uid !== S.uid;
   var head = '<div class="page-h"><div>' + (owner ? '<button class="btn line sm" type="button" data-act="tmBack">← ' + T('tm_back') + '</button>' : '') + '<h1 style="margin-top:' + (owner ? 8 : 0) + 'px">' + (owner ? esc(nm(uid)) : T('tm_h_mine')) + '</h1></div><div class="filters">' + tmRange() + '</div></div>';
@@ -3045,7 +3100,7 @@ VIEWS.team = function () {
   if (!ui.trange) ui.trange = '7';
   if (!S.isOwner) return confDash(S.uid);
   if (ui.tuid) return confDash(ui.tuid);
-  var r = teamFrom(), all = teamAgg(r.from), ids = Object.keys(S.staff);
+  var r = teamFrom(), all = teamAgg(r.from, r.to), ids = Object.keys(S.staff);
   Object.keys(all).forEach(function (u) { if (ids.indexOf(u) < 0 && u !== 'system') ids.push(u); });
   var head = '<div class="page-h"><div><h1>' + T('tm_h_owner') + '</h1><p class="muted small">' + T('tm_p_owner') + '</p></div><div class="filters">' + tmRange() + '</div></div>';
   if (!ids.length) return head + '<div class="card empty"><p>' + T('tm_nostaff') + '</p></div>';
